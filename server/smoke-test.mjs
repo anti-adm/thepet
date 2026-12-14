@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import Stripe from 'stripe';
 const dir=mkdtempSync(join(tmpdir(),'pet-test-'));
 const secret='whsec_'+randomUUID();
-const child=spawn(process.execPath,['server/server.mjs'],{env:{...process.env,GUIDE_CHECKOUT:'enabled',PORT:'8792',DATA_DIR:dir,STRIPE_WEBHOOK_SECRET:secret},stdio:'ignore'});
+const child=spawn(process.execPath,['server/server.mjs'],{env:{...process.env,PORT:'8792',DATA_DIR:dir,STRIPE_WEBHOOK_SECRET:secret},stdio:'ignore'});
 const base='http://127.0.0.1:8792';
 try{
  let ready=false;for(let i=0;i<40;i++){try{ready=(await fetch(base+'/api/health')).ok;if(ready)break;}catch{}await new Promise(r=>setTimeout(r,250));}assert(ready,'Test service ready');

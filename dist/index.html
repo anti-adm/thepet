@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hands-Free Stroller Dog Leash | Westie Ada</title>
-<meta name="description" content="Keep both hands on the stroller while your dog walks beside you. Explore the Westie Ada leash, check shipping from Denmark and request an order.">
+<meta name="description" content="Keep both hands on the stroller while your dog walks beside you. Explore the Westie Ada leash, check shipping from Denmark and see what’s included.">
 <meta property="og:image" content="https://westieada.com/assets/leash-1.webp">
 <link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="shop.css"><script defer src="shop.js"></script>
+<link rel="stylesheet" href="shop.css"><script type="module" src="shop.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -19,7 +19,7 @@
 <header><div class="wrap bar">
 <a class="brand" href="./"><img src="assets/ada-logo.png" alt="" width="58" height="58">Westie Ada</a>
 <nav><a href="#details">Product details</a><a href="#delivery">Shipping</a><a href="mailto:westieada@westieada.com">Contact</a></nav>
-<button id="region"><svg><use href="#globe"/></svg><span>Denmark · DKK</span><svg class="down"><path d="m3 5 5 5 5-5"/></svg></button>
+<button id="region"><svg><use href="#globe"/></svg><span>Denmark · EUR</span><svg class="down"><path d="m3 5 5 5 5-5"/></svg></button>
 </div></header>
 <main class="wrap">
 <section class="gallery" aria-label="Product photos">
@@ -35,19 +35,18 @@
 <article>
 <div class="kicker"><span></span> Walking accessories</div>
 <h1>Hands-Free<br>Stroller <em>Dog Leash</em></h1>
-<div class="price"><strong id="price">300 DKK</strong><small id="base"></small></div>
-<p class="intro">Keep both hands on the stroller while your dog walks beside you. Loop the strap around the stroller handle, then connect your dog’s leash. When you get home, simply unfasten the strap.</p>
+<div class="price"><strong id="price">€40</strong><small id="base"></small></div>
+<p class="intro">Keep both hands on the stroller while your dog walks beside you. Loop the strap around the stroller handle, then clip the leash to your dog’s harness. When you get home, simply unfasten the strap.</p>
 <div class="options"><span><i></i>Orange &amp; black</span><div class="qty"><button aria-label="Decrease quantity" id="minus">−</button><output id="quantity">1</output><button aria-label="Increase quantity" id="plus">+</button></div></div>
-<button class="cta" id="order">Order by email <svg><use href="#arrow"/></svg></button>
-<p class="hint">We’ll confirm shipping and your total before you pay.</p>
+<button class="cta" id="order">Test checkout <svg><use href="#arrow"/></svg></button>
+<p class="hint">Stripe test mode. No charge or shipment.</p>
 <div id="delivery"><svg><use href="#truck"/></svg><div><b>Shipping from Denmark</b><p id="quote" aria-live="polite"></p><button id="change">Change destination</button></div></div>
 <div id="details">
-<details><summary>Product details</summary><p>The orange reel has a black strap with a red tab and a front control. Select the second photo for a closer look at the fastening.</p></details>
-<details><summary>Fitting &amp; safety</summary><p>Secure the attachment to your stroller and connect your dog’s leash. Check the fit before each walk. Keep the line clear of the wheels and leave enough room for your dog to move comfortably alongside you.</p><p>Always supervise your dog. If your dog pulls or the stroller feels unstable, stop and use a handheld leash.</p></details>
-<details><summary>Shipping &amp; payment</summary><p>We ship from Denmark. Where available, estimates use <a href="https://gls-group.com/DK/da/gls-prisliste-fra-pakkeshop/">GLS parcel rates</a> for one parcel up to 1 kg. Final postage depends on the packed weight and destination.</p><p>Send your country and postal code with your request. We’ll reply with the full price in Danish kroner. Local currency amounts are estimates based on <a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">ECB rates</a> <span id="asof"></span>. Sending a request doesn’t charge you.</p></details>
+<details><summary>Product details</summary><p>Includes the leash, reel and stroller attachment. The orange reel has a black strap with a red tab and a front control. Select the second photo for a closer look at the fastening.</p></details>
+<details><summary>Fitting &amp; safety</summary><p>Secure the attachment to your stroller and clip the leash to your dog’s harness. Check the fit before each walk. Keep the line clear of the wheels and leave enough room for your dog to move comfortably alongside you.</p><p>Always supervise your dog. If your dog pulls or the stroller feels unstable, stop and use a handheld leash.</p></details>
+<details><summary>Shipping &amp; payment</summary><p>The leash ships from Denmark. This test checkout covers the product only. Shipping is excluded and no parcel will be sent.</p><p>Choose your destination to see the price you’ll test in Stripe. Use a test card and sample address only.</p></details>
 </div></article></main>
-<button id="quick" class="cta" hidden>Order by email <span></span></button><footer><div class="wrap bar"><span>© Westie Ada</span><a href="mailto:westieada@westieada.com">westieada@westieada.com</a><a href="https://db-ip.com/">IP geolocation by DB-IP</a></div></footer>
-<dialog id="country" aria-labelledby="countryTitle"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="countryTitle">Shipping destination</h2><label>Country or region<select id="market"></select></label><p>Prices are shown in the local currency where available. Your order is priced in DKK.</p><button id="apply" class="cta">Update destination</button></dialog>
-<dialog id="request" aria-labelledby="requestTitle"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="requestTitle">Your order</h2><div class="summary"><img src="assets/leash-1.webp" alt="" width="76" height="76"><div>Hands-Free Stroller Dog Leash<br><b id="subtotal"></b></div></div><p id="destination"></p><label id="other" hidden>Destination country<input maxlength="60" autocomplete="country-name" id="custom"></label><label>Postal code<input autocomplete="postal-code" maxlength="16" id="postal"></label><p>Send the request in your email app. We’ll reply with the shipping cost and total before you decide.</p><a id="email" class="cta"><svg><use href="#mail"/></svg>Open email app</a><p class="manual">Or write to westieada@westieada.com<br><button id="copy">Copy order details</button></p></dialog>
+<button id="quick" class="cta" hidden>Test checkout <span></span></button><footer><div class="wrap bar"><span>© Westie Ada</span><a href="mailto:westieada@westieada.com">westieada@westieada.com</a><a href="https://db-ip.com/">IP geolocation by DB-IP</a></div></footer>
+<dialog id="country" aria-labelledby="countryTitle"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="countryTitle">Shipping destination</h2><label>Country or region<select id="market"></select></label><p>Your destination sets the checkout currency. Markets without a local price use euros.</p><button id="apply" class="cta">Update destination</button></dialog>
 <dialog id="light" aria-label="Enlarged product photo"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><img alt=""></dialog>
 </body></html>

@@ -1,3 +1,4 @@
 node_modules/
 .env*
 *.sqlite*
+server/price-ids.json
