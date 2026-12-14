@@ -1,0 +1,22 @@
+[Unit]
+Description=Westie Ada order notifications
+After=network-online.target pet-guide.service
+Wants=network-online.target
+[Service]
+User=pet-guide
+Group=pet-guide
+WorkingDirectory=/opt/pet-guide
+EnvironmentFile=/etc/westie-ada/orders.env
+EnvironmentFile=/etc/westie-ada/admins.env
+ExecStart=/usr/bin/node /opt/pet-guide/server/bot.mjs
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pet-guide
+MemoryMax=150M
+[Install]
+WantedBy=multi-user.target

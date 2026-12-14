@@ -7,3 +7,11 @@ Use Node 22.13+ and npm ci. Supply STRIPE_SECRET_KEY, STRIPE_PUBLIC_KEY and STRI
 The endpoint /api/stripe/webhook handles checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired. Only a signed webhook updates the paid status. The selected destination determines currency. Other destinations use EUR without a shipping address in this test flow. Restrict destinations to shipping zones before selling.
 
 Place DB-IP Country Lite at /opt/pet-guide/country.mmdb or set COUNTRY_DB. Refresh from https://db-ip.com/db/download/ip-to-country-lite monthly. The footer includes attribution.
+
+## Order desk
+
+The signed checkout webhook verifies orders with Stripe and records fulfillment and one outbox job per authorized private chat in the same SQLite transaction. Email is off. Test orders are labelled in Telegram and never trigger a physical shipment. The operator must manually confirm tracking and delivery. A status change updates original notifications on a best-effort basis. Reopen the card for authoritative state. Refunds and disputes still require manual review in Stripe.
+
+Set ADA_ADMINS to comma-separated numeric IDs in /etc/westie-ada/admins.env and ADA_BOT_TOKEN in /etc/westie-ada/orders.env (root-only). Install deploy/ada-admins.conf as a pet-guide.service drop-in and deploy/ada-orders.service as the polling worker. Restart both units after changing admins. Run only one poller per token. Each operator starts the bot in private. Use /start, /waiting, /sent, /cancel or send WA-00001. Failed jobs retry up to 12 attempts. /start requeues undelivered jobs for that operator. If Telegram accepts a message but times out before its response arrives, the retry may produce a duplicate card, not a second order.
+
+Run node server/orders-test.mjs before deploying. Keep the bot token outside the repository and web root.

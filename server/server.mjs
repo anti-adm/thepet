@@ -1,3 +1,4 @@
+import {init,enqueue} from './orders.mjs';
 import {market} from './market.mjs';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,7 @@ import {markets,currency,minor} from '../dist/catalog.mjs';
 const catalog=JSON.parse(readFileSync(new URL('../dist/prices.json',import.meta.url)));
 const ids=JSON.parse(readFileSync(new URL('./price-ids.json',import.meta.url)));
 db.exec('CREATE TABLE IF NOT EXISTS leash_orders(id TEXT PRIMARY KEY, session TEXT UNIQUE, status TEXT, created TEXT, country TEXT, currency TEXT, quantity INTEGER, total INTEGER, payment TEXT)');
+init(db);
 function matches(s,o){
  return !s.livemode && s.mode==='payment' && s.metadata?.order_id===o.id && s.currency===o.currency && s.amount_total===o.total && s.id===o.session;
 }
@@ -39,7 +41,7 @@ http.createServer(async(req,res)=>{try{
    if(order&&(!matches(session,order)))return send(res,400,{error:'Order mismatch'});
   }
   db.exec('BEGIN');try{
-   if(order){const status=session.payment_status==='paid'?'paid':session.status==='expired'?'expired':'pending';db.prepare('UPDATE leash_orders SET status=?,payment=? WHERE id=? AND status<>?').run(status,session.payment_intent||null,order.id,'paid');}
+   if(order){enqueue(db,order,session);const status=session.payment_status==='paid'?'paid':session.status==='expired'?'expired':'pending';db.prepare('UPDATE leash_orders SET status=?,payment=? WHERE id=? AND status<>?').run(status,session.payment_intent||null,order.id,'paid');}
    db.prepare('INSERT OR IGNORE INTO events VALUES(?,?,?)').run(event.id,event.type,new Date().toISOString());db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e;}
   return send(res,200,{received:true});

@@ -1,0 +1,142 @@
+import {DatabaseSync} from 'node:sqlite';
+import {setTimeout as wait} from 'node:timers/promises';
+import {admins,init,change,amount,states,ref} from './orders.mjs';
+const {ADA_BOT_TOKEN,DATA_DIR='/var/lib/pet-guide'}=process.env;
+if(!admins.length||!ADA_BOT_TOKEN)throw Error('Missing bot settings');
+const db=new DatabaseSync(DATA_DIR+'/orders.sqlite');
+init(db);
+const get=(sql,...p)=>db.prepare(sql).get(...p),run=(sql,...p)=>db.prepare(sql).run(...p);
+const card=n=>get('SELECT * FROM cards WHERE num=?',n);
+const state=k=>get('SELECT v FROM bot_state WHERE k=?',k)?.v;
+const set=(k,v)=>run('INSERT OR REPLACE INTO bot_state VALUES(?,?)',k,String(v));
+async function post(url,data,headers={}){
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data),signal:AbortSignal.timeout(35000)});
+ const body=await r.json();
+ if(!r.ok||body.ok===false)throw Object.assign(Error(),{status:r.status,retry:body.parameters?.retry_after});
+ return body;
+}
+async function tg(method,data){return (await post('https://api.telegram.org/bot'+ADA_BOT_TOKEN+'/'+method,data)).result}
+const button=(text,callback_data)=>({text,callback_data});
+const menu=button('Все разделы','menu');
+const send=(chat_id,text,rows=[])=>tg('sendMessage',{chat_id,text,protect_content:true,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:rows}});
+const clean=x=>String(x||'—').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,320);
+function home(id){
+ const count=s=>get('SELECT count(*) n FROM fulfillment WHERE stage=?',s).n;
+ return send(id,'Westie Ada · Заказы\nВыберите раздел или отправьте номер вида WA-00001.',[
+ ...Object.entries(states).map(([k,v])=>[button(v+' · '+count(k),'list:'+k+':0')]),
+ [button('Все заказы','list:all:0'),button('Сводка','stats')] ]);
+}
+function list(id,key,page){
+ if(!(Object.hasOwn(states,key)||key==='all')||!Number.isSafeInteger(page)||page<0)return home(id);
+ const orders=db.prepare("SELECT * FROM cards WHERE stage=? OR ?='all' ORDER BY num DESC LIMIT 7 OFFSET ?").all(key,key,page*6);
+ const rows=orders.slice(0,6).map(o=>[button((o.test?'ТЕСТ · ':'')+ref(o)+' · '+amount(o)+' · '+o.country,'view:'+o.num)]);
+ const pages=[];
+ if(page)pages.push(button('Назад','list:'+key+':'+(page-1)));
+ if(orders.length>6)pages.push(button('Далее','list:'+key+':'+(page+1)));
+ if(pages.length)rows.push(pages);
+ return send(id,(states[key]||'Все заказы')+(orders.length?'':' · пока пусто'),[...rows,[menu]]);
+}
+function show(id,o,fresh=false,details=false,message_id=null){
+ const action=(title,key)=>button(title,key+':'+o.num+':'+o.version);
+ const rows=[];
+ if(o.stage==='waiting')rows.push([action('Взять в сборку','packing')]);
+ if(o.stage==='packing')rows.push([action('Ввести трек-номер','track')]);
+ if(o.stage==='sent')rows.push([action('Отметить доставленным','done')]);
+ if(o.stage==='hold')rows.push([action('Вернуть в работу',o.tracking?'sent':'waiting')]);
+ else if(o.stage!=='done')rows.push([action('На проверку','hold')]);
+ rows.push([action(details?'Скрыть контакты':'Адрес и контакты',details?'view':'details'),action('Обновить','view')],[menu]);
+ const text=[o.test?'ТЕСТ · НЕ ОТПРАВЛЯТЬ':'Westie Ada',(fresh?'Новый заказ · ':'')+ref(o),'Оплачено · '+amount(o),
+ 'Hands-Free Stroller Dog Leash × '+o.quantity,'Оранжевый с чёрным · катушка и крепление',
+ 'Страна: '+o.country,'Статус: '+states[o.stage],new Date(o.paid).toLocaleString('ru-RU',{timeZone:'Europe/Copenhagen'})+' (Дания)',
+ o.tracking?'Трек: '+o.tracking:'',
+ details?['Контакты получателя',clean(o.recipient),clean(o.address),clean(o.email)].join('\n'):''].filter(Boolean).join('\n');
+ if(message_id)return tg('editMessageText',{chat_id:id,message_id,text,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:rows}});
+ return send(id,text,rows);
+}
+async function update(u){
+ const cb=u.callback_query,m=cb?.message||u.message,id=String((cb||m)?.from?.id);
+ if(!admins.includes(id)||m?.chat?.type!=='private'||String(m.chat.id)!==id)return;
+ if(cb)await tg('answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
+ const text=m.text?.trim()||'';
+ const [cmd,param,v]=cb?.data?.split(':')||[];
+ const pending=state('track'+id);
+ if(!cb&&pending&&!text.startsWith('/')){
+ const [num,version]=pending.split(':');
+ const o=card(+num);
+ if(!/^[A-Za-z0-9-]{4,48}$/.test(text))return send(id,'Введите трек-номер латиницей и цифрами или нажмите /cancel.');
+ if(o?.stage==='packing'&&o.version===+version){
+ set('track'+id,'');set('draft'+id,num+':'+version+':'+text);
+ return send(id,ref(o)+' · '+text+'\nПодтвердить отправку?',[ [button('Да, отправлен','ship:'+num+':'+version+':'+text)],[menu] ]);
+ }
+ }
+ set('track'+id,'');
+ if(!cb){
+ if(text.startsWith('/start')&&Date.now()/1000-m.date>86400)return;
+ if(text.startsWith('/start'))run("UPDATE deliveries SET due=?,tries=0 WHERE channel='telegram' AND target=? AND result IS NULL",Date.now(),id);
+ const n=text.match(/^(?:WA-)?(\d{1,10})$/i)?.[1];
+ if(n)return card(+n)?show(id,card(+n)):send(id,'Заказ не найден.',[[menu]]);
+ if(text==='/waiting')return list(id,'waiting',0);
+ if(text==='/sent')return list(id,'sent',0);
+ return home(id);
+ }
+ if(cmd==='menu')return home(id);
+ if(cmd==='list')return list(id,param,+v);
+ if(cmd==='stats'){
+ const rows=db.prepare('SELECT test,currency,count(*) n,sum(quantity) q,sum(total) total FROM cards GROUP BY test,currency').all();
+ const failures=get('SELECT count(*) n FROM deliveries WHERE result IS NULL AND error IS NOT NULL').n;
+ return send(id,['Оплаченные заказы · за всё время',...rows.map(r=>(r.test?'Тест · ':'')+r.n+' заказов · '+r.q+' шт. · '+amount(r)),'Ошибок уведомлений: '+failures].join('\n'),[[menu]]);
+ }
+ const o=card(+param);
+ if(!o)return home(id);
+ if(cmd==='details'||cmd==='view'){
+ if(cmd==='view'&&m.text?.includes('Контакты получателя'))await tg('deleteMessage',{chat_id:id,message_id:m.message_id}).catch(()=>{});
+ return show(id,o,false,cmd==='details');
+ }
+ if(+v!==o.version)return show(id,o);
+ if(cmd==='track'&&o.stage==='packing'){
+ set('track'+id,o.num+':'+o.version);
+ return send(id,ref(o)+' · Введите трек-номер. Отмена — /cancel.');
+ }
+ let track=null;
+ if(cmd==='ship'){
+ if(state('draft'+id)!==cb.data.slice(5))return show(id,o);
+ track=cb.data.split(':')[3];
+ }
+ if(cmd==='sent'&&o.stage!=='hold')return show(id,o);
+ const changed=change(db,o,id,cmd==='ship'?'sent':cmd,track);
+ const latest=card(o.num);
+ if(changed){
+ const messages=db.prepare("SELECT target,result FROM deliveries WHERE num=? AND channel='telegram' AND result IS NOT NULL").all(o.num);
+ await Promise.allSettled(messages.filter(x=>admins.includes(x.target)&&Number(x.result)).map(x=>show(x.target,latest,false,false,Number(x.result))));
+ }
+ return show(id,latest);
+}
+async function deliver(job){
+ const o=card(job.num);
+ const keys=[job.num,job.channel,job.target];
+ try{
+ if(!admins.includes(job.target))return run("UPDATE deliveries SET result='removed' WHERE num=? AND channel=? AND target=?",...keys);
+ const result=(await show(job.target,o,true)).message_id;
+ run('UPDATE deliveries SET result=?,error=NULL WHERE num=? AND channel=? AND target=?',String(result),...keys);
+ }catch(e){
+ const delay=Math.max(e.retry||0,Math.min(3600,15*2**job.tries));
+ run('UPDATE deliveries SET tries=tries+1,error=?,due=? WHERE num=? AND channel=? AND target=?',String(e.status||'network'),Date.now()+delay*1000,...keys);
+ }
+}
+async function queue(){
+ for(;;){
+ const jobs=db.prepare("SELECT * FROM deliveries WHERE channel='telegram' AND result IS NULL AND due<=? AND tries<12 ORDER BY due LIMIT 4").all(Date.now());
+ await Promise.all(jobs.map(deliver));
+ await wait(1100);
+ }
+}
+async function poll(){
+ for(;;)try{
+ const updates=await tg('getUpdates',{offset:Number(state('offset')||0),timeout:23,allowed_updates:['message','callback_query']});
+ for(const u of updates){
+ try{await update(u)}catch(e){console.error('Bot update failed',e.status||e.name)}
+ set('offset',u.update_id+1);
+ }
+ }catch(e){console.error('Polling failed',e.status||e.name);await wait(5000)}
+}
+await Promise.all([queue(),poll()]);
