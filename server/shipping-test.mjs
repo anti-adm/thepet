@@ -1,0 +1,13 @@
+import {options,shippingDetails} from './shipping.mjs';
+import assert from 'node:assert/strict';
+assert.deepEqual(options('DE',1,'10115').map(x=>x.fee),[1700,2900]);
+assert.equal(options('DK',2,'2980')[0].fee,800);
+assert.equal(options('DK',3,'2980')[0].fee,1000);
+assert.equal(options('GB',1,'SW1A 1AA')[0].fee,2400);
+assert.equal(options('ES',1,'35001')[0].id,'postnord');
+assert.deepEqual(options('ES',1,'51001'),[]);
+assert.deepEqual(options('OTHER',1,'001'),[]);
+assert.throws(()=>options('DE',1,'abc'));
+assert.equal(shippingDetails('DE',{}),null);
+assert.deepEqual(options('DE',41,'10115'),[]);
+console.log('PASS destination, quantity, territory, postal format and weight limits');

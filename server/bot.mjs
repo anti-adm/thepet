@@ -45,8 +45,11 @@ function show(id,o,fresh=false,details=false,message_id=null){
  if(o.stage==='hold')rows.push([action('Вернуть в работу',o.tracking?'sent':'waiting')]);
  else if(o.stage!=='done')rows.push([action('На проверку','hold')]);
  rows.push([action(details?'Скрыть контакты':'Адрес и контакты',details?'view':'details'),action('Обновить','view')],[menu]);
+ const parcel=get('SELECT * FROM parcels WHERE oid=?',o.oid);
  const text=[o.test?'ТЕСТ · НЕ ОТПРАВЛЯТЬ':'Westie Ada',(fresh?'Новый заказ · ':'')+ref(o),'Оплачено · '+amount(o),
  'Hands-Free Stroller Dog Leash × '+o.quantity,'Оранжевый с чёрным · катушка и крепление',
+ parcel?'Товар: '+amount({...o,total:o.total-parcel.fee})+' · Доставка: '+amount({...o,total:parcel.fee}):'',
+ parcel?parcel.label+' · '+parcel.grams+' г · из '+parcel.origin:'',
  'Страна: '+o.country,'Статус: '+states[o.stage],new Date(o.paid).toLocaleString('ru-RU',{timeZone:'Europe/Copenhagen'})+' (Дания)',
  o.tracking?'Трек: '+o.tracking:'',
  details?['Контакты получателя',clean(o.recipient),clean(o.address),clean(o.email)].join('\n'):''].filter(Boolean).join('\n');

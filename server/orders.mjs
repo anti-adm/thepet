@@ -5,6 +5,7 @@ export const amount=o=>o.total/minor(o.currency.toUpperCase())+' '+o.currency.to
 export const ref=o=>'WA-'+String(o.num).padStart(5,'0');
 export function init(db){
  db.exec(`PRAGMA busy_timeout=5000;
+ CREATE TABLE IF NOT EXISTS parcels(oid TEXT PRIMARY KEY,label TEXT,fee INTEGER,grams INTEGER,origin TEXT,destination TEXT);
  CREATE TABLE IF NOT EXISTS fulfillment(num INTEGER PRIMARY KEY AUTOINCREMENT, oid TEXT UNIQUE, test INTEGER, email TEXT, recipient TEXT, address TEXT, paid INTEGER, stage TEXT DEFAULT 'waiting', tracking TEXT, version INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS deliveries(num INTEGER, channel TEXT, target TEXT, due INTEGER, tries INTEGER DEFAULT 0, result TEXT, error TEXT, PRIMARY KEY(num,channel,target));
  CREATE TABLE IF NOT EXISTS changes(num INTEGER, actor TEXT, stage TEXT, at INTEGER);

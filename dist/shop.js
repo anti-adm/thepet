@@ -47,8 +47,8 @@ function render(){
  $('base').textContent=quantity>1?money(unit,code)+' each':'';
  $('quantity').textContent=quantity;
  $('minus').disabled=quantity===1;
- $('plus').disabled=quantity===99;
- $('quote').textContent='Shipping is excluded from this test payment.';
+ $('plus').disabled=quantity===40;
+ $('quote').textContent=country==='OTHER'?'Select a listed destination to check delivery.':'Enter your postal code at checkout for shipping to '+name+'.';
 }
 $('minus').onclick=()=>{quantity--;render()};
 $('plus').onclick=()=>{quantity++;render()};
@@ -59,7 +59,7 @@ $('apply').onclick=()=>{
  render();$('country').close();
 };
 new IntersectionObserver(([entry])=>{$('quick').hidden=entry.boundingClientRect.top<=innerHeight+66},{rootMargin:'0px 0px 65px 0px'}).observe($('order'));
-$('quick').onclick=$('order').onclick=()=>{location.href='checkout.html?country='+country+'&quantity='+quantity};
+$('quick').onclick=$('order').onclick=()=>{if(country==='OTHER')return $('region').click();location.href='checkout.html?country='+country+'&quantity='+quantity};
 render();
 if(!markets.includes(saved)){
  const region=await fetch('/api/market').then(r=>r.json()).catch(()=>null);

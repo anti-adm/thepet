@@ -2,11 +2,23 @@
 <body><header><div class="wrap bar"><a class="brand" href="./"><img src="assets/ada-logo.png" alt="" width="58" height="58">Westie Ada</a><a href="./">Back to shop</a></div></header>
 <main class="wrap payment"><section><div class="kicker"><span></span>Stripe test mode</div><h1>Hands-Free<br>Stroller <em>Dog Leash</em></h1>
 <div class="summary"><img src="assets/leash-1.webp" width="100" height="100" alt="Orange leash with reel"><div>Orange &amp; black<br>Leash, reel and attachment<p id="items"></p></div></div>
+<div class="cost"><span>Subtotal</span><span id="subtotal"></span></div>
+<div class="cost"><span id="service">Shipping</span><span id="fee">Enter address</span></div>
 <div class="options"><b>Test total</b><strong id="total"></strong></div>
-<p>Shipping excluded. No money will be charged and no parcel will be sent.</p></section>
-<section class="panel"><h2 id="heading">Checkout</h2>
+<p>No money will be charged and no parcel will be sent.</p></section>
+<section class="panel"><h2 id="heading">Delivery details</h2>
 <form id="start-form"><label>Email address<input type="email" id="email" required maxlength="254" autocomplete="email"></label>
+<label>Full name<input name="name" autocomplete="shipping name" required maxlength="100"></label>
+<label>Country<select id="destination" required autocomplete="shipping country"></select></label>
+<label>Street and house number<input name="line1" autocomplete="shipping address-line1" required maxlength="100"></label>
+<label>Apartment or unit (optional)<input name="line2" autocomplete="shipping address-line2" maxlength="100"></label>
+<div class="pair"><label>Postal code<input name="postal_code" autocomplete="shipping postal-code" required maxlength="12"></label>
+<label>City<input name="city" autocomplete="shipping address-level2" required maxlength="100"></label></div>
+<label><span id="stateLabel">Region (optional)</span><input name="state" autocomplete="shipping address-level1" maxlength="100"></label>
+<button type="button" class="cta" id="calculate" disabled>Check shipping</button>
+<fieldset id="rates" hidden><legend>Delivery method</legend><div id="choices"></div><p class="hint">Test rates based on published parcel prices. Import charges, if applicable, are separate.</p></fieldset>
+<div id="review" hidden><p id="due"></p>
 <label class="ack"><input type="checkbox" required id="ack">I’ll use a test card and sample details only.</label>
-<button class="cta" id="continue" disabled>Continue to payment</button></form>
-<form id="payment-form" hidden><div id="address"></div><div id="payment-element"></div><button class="cta" id="pay" disabled>Test payment</button></form>
+<button class="cta" id="continue" disabled>Continue to payment</button></div></form>
+<form id="payment-form" hidden><p id="address"></p><button type="button" id="edit">Edit delivery details</button><div id="payment-element"></div><button class="cta" id="pay" disabled>Test payment</button></form>
 <p id="message" role="status"></p></section></main></body></html>
