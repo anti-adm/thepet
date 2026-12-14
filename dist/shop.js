@@ -34,13 +34,14 @@ const names = new Intl.DisplayNames(['en'],{type:'region'});
 const countries=markets.filter(c=>c!=='OTHER');
 countries.sort((a,b)=>names.of(a).localeCompare(names.of(b),'en'));
 for(const c of countries) $('market').add(new Option(names.of(c),c));
-$('market').add(new Option('Other destination','OTHER'));
+$('market').add(new Option('Select destination','OTHER',false,false));
+$('market').lastElementChild.disabled=true;
 let saved;
 try {saved=localStorage.getItem('ada-country')} catch {}
 let country=markets.includes(saved)?saved:'DK';
 const prices=await fetch('prices.json',{cache:'no-store'}).then(r=>r.json());
 function render(){
- const name=country==='OTHER'?'Other destination':names.of(country);
+ const name=country==='OTHER'?'Select destination':names.of(country);
  const code=currency(country),unit=prices[code];
  $('region').querySelector('span').textContent=name+' · '+code;
  $('quick').querySelector('span').textContent=$('price').textContent=money(unit*quantity,code);

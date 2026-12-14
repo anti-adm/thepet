@@ -10,4 +10,6 @@ assert.deepEqual(options('OTHER',1,'001'),[]);
 assert.throws(()=>options('DE',1,'abc'));
 assert.equal(shippingDetails('DE',{}),null);
 assert.deepEqual(options('DE',41,'10115'),[]);
+for(const c of ['AU','NZ','JP','TR','BR','IN','CN','MX','ZA'])assert.deepEqual(options(c,1,'12345'),[]);
+for(const [c,zip] of [['CA','K1A 0B1'],['US','10001'],['CH','8001'],['NO','0150']])assert.ok(options(c,1,zip).length);
 console.log('PASS destination, quantity, territory, postal format and weight limits');
