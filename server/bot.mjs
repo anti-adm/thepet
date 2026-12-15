@@ -48,12 +48,14 @@ function show(id,o,fresh=false,details=false,message_id=null){
  }
  rows.push([action(details?'Скрыть контакты':'Адрес и контакты',details?'view':'details'),action('Обновить','view')],[menu]);
  const parcel=get('SELECT * FROM parcels WHERE oid=?',o.oid);
+ const mail=db.prepare("SELECT target,result,error,tries FROM deliveries WHERE num=? AND channel='email' ORDER BY target").all(o.num);
+ const mailStatus=mail.map(j=>(j.target==='paid'?'Оплата':'Отправка')+' — '+(j.result?'передано Resend':j.tries>=24?'ошибка':j.error?'повторная попытка':'в очереди')).join(' · ');
  const text=[o.test?'ТЕСТ · НЕ ОТПРАВЛЯТЬ':'Westie Ada',(fresh?'Новый заказ · ':'')+ref(o),'Оплачено · '+amount(o),
  'Hands-Free Stroller Dog Leash × '+o.quantity,'Оранжевый с чёрным · катушка и крепление',
  parcel?'Товар: '+amount({...o,total:o.total-parcel.fee})+' · Доставка: '+amount({...o,total:parcel.fee}):'',
  parcel?parcel.label+' · '+parcel.grams+' г · из '+parcel.origin:'',
  'Страна: '+o.country,'Статус: '+states[o.stage],new Date(o.paid).toLocaleString('ru-RU',{timeZone:'Europe/Copenhagen'})+' (Дания)',
- o.tracking?'Трек: '+o.tracking:'',
+ o.tracking?'Трек: '+o.tracking:'',mailStatus?'Письма: '+mailStatus:'',
  details?['Контакты получателя',clean(o.recipient),clean(o.address),clean(o.email),clean(get('SELECT phone FROM contacts WHERE oid=?',o.oid)?.phone)].join('\n'):''].filter(Boolean).join('\n');
  if(message_id)return tg('editMessageText',{chat_id:id,message_id,text,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:rows}});
  return send(id,text,rows);
@@ -71,7 +73,7 @@ async function update(u){
  if(!/^[A-Za-z0-9-]{4,48}$/.test(text))return send(id,'Введите трек-номер латиницей и цифрами или нажмите /cancel.');
  if(!o?.test&&o?.stage==='packing'&&o.version===+version){
  set('track'+id,'');set('draft'+id,num+':'+version+':'+text);
- return send(id,ref(o)+' · '+text+'\nПодтвердить отправку?',[ [button('Да, отправлен','ship:'+num+':'+version+':'+text)],[menu] ]);
+ return send(id,ref(o)+' · '+text+'\nПодтвердить отправку? Покупателю уйдёт письмо с трек-номером.',[ [button('Да, отправлен','ship:'+num+':'+version+':'+text)],[menu] ]);
  }
  }
  set('track'+id,'');

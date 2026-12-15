@@ -27,6 +27,7 @@ export function enqueue(db,order,session,recipients=admins){
  if(ship?.phone)db.prepare('INSERT OR IGNORE INTO contacts VALUES(?,?)').run(order.id,ship.phone);
  const add=db.prepare('INSERT OR IGNORE INTO deliveries(num,channel,target,due) VALUES(?,?,?,?)');
  for(const id of recipients)add.run(r.lastInsertRowid,'telegram',id,now);
+ if(session.livemode===true&&email)add.run(r.lastInsertRowid,'email','paid',now);
 }
 export function change(db,o,actor,stage,track=null){
  const next={waiting:['packing','hold'],packing:['sent','hold'],sent:['done','hold'],hold:[o.tracking?'sent':'waiting'],done:[]};
@@ -35,6 +36,9 @@ export function change(db,o,actor,stage,track=null){
  try{
  const r=db.prepare('UPDATE fulfillment SET stage=?,tracking=coalesce(?,tracking),version=version+1 WHERE num=? AND version=?').run(stage,track,o.num,o.version);
  if(r.changes)db.prepare('INSERT INTO changes VALUES(?,?,?,?)').run(o.num,actor,stage,Date.now());
+ if(r.changes&&stage==='sent'&&track&&!o.tracking&&!o.test&&o.email){
+  db.prepare("INSERT OR IGNORE INTO deliveries(num,channel,target,due) VALUES(?,'email','shipped',?)").run(o.num,Date.now());
+ }
  db.exec('COMMIT');return !!r.changes;
  }catch(e){db.exec('ROLLBACK');throw e}
 }

@@ -16,8 +16,15 @@ Place DB-IP Country Lite at /opt/pet-guide/country.mmdb or set COUNTRY_DB. Refre
 
 ## Order desk
 
-The signed checkout webhook verifies orders with Stripe and records fulfillment and one outbox job per authorized private chat in the same SQLite transaction. Custom email is off. Test orders are labelled in Telegram and never trigger a physical shipment. The operator must manually confirm tracking and delivery. A status change updates original notifications on a best-effort basis. Reopen the card for authoritative state. Refunds and disputes still require manual review in Stripe.
+The signed checkout webhook verifies orders with Stripe and records fulfillment and one outbox job per authorized private chat in the same SQLite transaction. The mail worker sends payment and shipping updates for live orders only. Test orders are labelled in Telegram and never trigger a physical shipment. The operator must manually confirm tracking and delivery. A status change updates original notifications on a best-effort basis. Reopen the card for authoritative state. Refunds and disputes still require manual review in Stripe.
 
 Set ADA_ADMINS to comma-separated numeric IDs in /etc/westie-ada/admins.env and ADA_BOT_TOKEN in /etc/westie-ada/orders.env (root-only). Install deploy/ada-admins.conf as a pet-guide.service drop-in and deploy/ada-orders.service as the polling worker. Restart both units after changing admins. Run only one poller per token. Each operator starts the bot in private. Use /start, /waiting, /sent, /cancel or send WA-00001. Failed jobs retry up to 12 attempts. /start requeues undelivered jobs for that operator. If Telegram accepts a message but times out before its response arrives, the retry may produce a duplicate card, not a second order.
 
 Run node server/orders-test.mjs before deploying. Keep the bot token outside the repository and web root.
+
+
+## Order emails
+
+Install deploy/ada-mail.service and supply RESEND_API_KEY, EMAIL_FROM and EMAIL_REPLY_TO in /etc/westie-ada/mail.env (root-only). Verify the sending domain in Resend. The separate Stripe receipt remains enabled. Run node server/orders-test.mjs before deploying changes to the queue.
+
+The same transaction that records a paid order inserts the paid email job. Confirming dispatch with a tracking number creates a shipped job. The worker uses one Resend idempotency key per order and event and retries up to 24 attempts with backoff. An accepted API request is not proof of inbox delivery. Check the Resend dashboard for bounces. After correcting sender configuration, requeue only failed, unaccepted jobs and check for prior submissions before retrying outside the Resend 24-hour deduplication window. The Telegram order card shows current email status on refresh.
