@@ -6,6 +6,12 @@ function slide(i) {
   index = (i + thumbs.length) % thumbs.length;
   thumbs.forEach((b,n) => b.setAttribute('aria-pressed', n === index));
   const img = thumbs[index].firstElementChild;
+  if($('hero').src!==img.src && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+    for(const photo of [$('hero'),$('light').querySelector('img')]){
+      photo.getAnimations().forEach(a=>a.cancel());
+      photo.animate([{opacity:.55,transform:'scale(.989)'},{opacity:1,transform:'scale(1)'}],{duration:270,easing:'ease-out'});
+    }
+  }
   for (const target of [$('hero'), $('light').querySelector('img')]) {
     target.src = img.src;
     target.alt = img.alt;

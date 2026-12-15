@@ -1,0 +1,12 @@
+[Unit]
+Description=Westie Ada SQLite backup and restore check
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/pet-guide/ops/backup.py
+TimeoutStartSec=5min
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/westie-ada
+UMask=0077

@@ -6,6 +6,14 @@ const site='https://westieada.com';
 const support='westieada@westieada.com';
 
 export function renderMail(o,kind,preview=false){
+ if(/^withdrawal:\d+$/.test(kind)&&!o.test&&o.paid&&o.email&&o.at){
+  const statement='I withdraw from '+(o.whole?'my entire order':('the purchase of '+o.units+' leash'+(o.units===1?'':'es')+' in order'))+' '+ref(o)+'.';
+  const lines=['Withdrawal received',statement,o.customer,o.email,'Submitted '+new Date(o.at).toISOString(),
+   'We’ll contact you with the next steps. This confirms your notice of withdrawal. It does not confirm a refund.',
+   'Westie Ada · '+support+' · +45 5357 5181'];
+  return {subject:'Withdrawal received for '+ref(o),text:lines.join('\n\n'),
+   html:'<div style="background:#fcf8f3;padding:28px;color:#442f2c;font:16px/1.6 Arial,sans-serif"><h2 style="color:#803c4d">Westie Ada</h2>'+lines.map(s=>'<p>'+escape(s)+'</p>').join('')+'</div>'};
+ }
  if(!['paid','shipped'].includes(kind)||o.test||!o.paid||!o.email||!o.label||!Number.isInteger(o.fee))throw Error('Missing order details');
  const shipped=kind==='shipped';
  if(shipped&&!/^[a-zA-Z0-9-]{4,48}$/.test(o.tracking||''))throw Error('Missing tracking number');
@@ -27,7 +35,7 @@ export function renderMail(o,kind,preview=false){
  const returns='To cancel before dispatch or request a return within 14 days of delivery, reply to this email. For a change of mind, you cover return postage. If your item is faulty, contact us for help.';
  const action=gls?'Track with GLS':'Track with PostNord';
  const text=[warning,'Westie Ada · '+number,title,intro,item+' · Orange & black × '+o.quantity,
- ...details.map(row=>row.join(' — ')),shipped?action+'\n'+url:'',address?'Deliver to\n'+address:'',help,support,
+ ...details.map(row=>row.join(' — ')),shipped?action+'\n'+url:'',address?'Deliver to\n'+address:'',help,support,'Withdraw from contract here: '+site+'/returns.html',
  shipped?'':returns,'Delivery, returns & privacy\n'+site+'/policies.html'].filter(Boolean).join('\n\n');
  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:#fcf8f3;color:#442f2c;font:16px/1.55 Arial,sans-serif">
@@ -47,7 +55,7 @@ ${details.map(([label,value])=>`<tr><td style="padding:12px 0;border-top:1px sol
 ${shipped?`<a href="${url}" style="display:inline-block;background:#803c4d;color:#fff;padding:13px 22px;text-decoration:none;border-radius:10px">${action}</a>`:''}
 ${address?`<p style="overflow-wrap:anywhere"><strong>Deliver to</strong><br>${escape(address)}</p>`:''}
 <p>${help}</p>${shipped?'':'<p style="font-size:14px">'+returns+'</p>'}
-<p style="font-size:14px;margin-bottom:0"><a style="color:#803c4d" href="mailto:${support}">${support}</a><br><a style="color:#803c4d" href="${site}/policies.html">Delivery, returns &amp; privacy</a></p>
+<p style="font-size:14px;margin-bottom:0"><a style="color:#803c4d" href="mailto:${support}">${support}</a><br><a style="color:#803c4d" href="${site}/returns.html">Withdraw from contract here</a><br><a style="color:#803c4d" href="${site}/policies.html">Delivery, returns &amp; privacy</a></p>
 </td></tr></table></td></tr></table></body></html>`;
  return {subject,html,text};
 }

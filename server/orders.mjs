@@ -5,6 +5,9 @@ export const amount=o=>o.total/minor(o.currency.toUpperCase())+' '+o.currency.to
 export const ref=o=>'WA-'+String(o.num).padStart(5,'0');
 export function init(db){
  db.exec(`PRAGMA busy_timeout=5000;
+ CREATE TABLE IF NOT EXISTS mail_events(id TEXT PRIMARY KEY,status TEXT,at INTEGER);
+ CREATE TABLE IF NOT EXISTS incidents(kind TEXT PRIMARY KEY,at INTEGER);
+ CREATE TABLE IF NOT EXISTS withdrawals(id INTEGER PRIMARY KEY AUTOINCREMENT,num INTEGER,units INTEGER,whole INTEGER,customer TEXT,at INTEGER,status TEXT DEFAULT 'new',actor TEXT,updated INTEGER,UNIQUE(num,units,whole));
  CREATE TABLE IF NOT EXISTS contacts(oid TEXT PRIMARY KEY,phone TEXT);
  CREATE TABLE IF NOT EXISTS parcels(oid TEXT PRIMARY KEY,label TEXT,fee INTEGER,grams INTEGER,origin TEXT,destination TEXT);
  CREATE TABLE IF NOT EXISTS fulfillment(num INTEGER PRIMARY KEY AUTOINCREMENT, oid TEXT UNIQUE, test INTEGER, email TEXT, recipient TEXT, address TEXT, paid INTEGER, stage TEXT DEFAULT 'waiting', tracking TEXT, version INTEGER DEFAULT 0);
@@ -34,6 +37,9 @@ export function change(db,o,actor,stage,track=null){
  if(!next[o.stage]?.includes(stage)||stage==='sent'&&!track&&!o.tracking)return false;
  db.exec('BEGIN IMMEDIATE');
  try{
+ if(['waiting','packing','sent'].includes(stage)&&db.prepare("SELECT 1 FROM withdrawals WHERE num=? AND status!='closed'").get(o.num)){
+  db.exec('ROLLBACK');return false;
+ }
  const r=db.prepare('UPDATE fulfillment SET stage=?,tracking=coalesce(?,tracking),version=version+1 WHERE num=? AND version=?').run(stage,track,o.num,o.version);
  if(r.changes)db.prepare('INSERT INTO changes VALUES(?,?,?,?)').run(o.num,actor,stage,Date.now());
  if(r.changes&&stage==='sent'&&track&&!o.tracking&&!o.test&&o.email){

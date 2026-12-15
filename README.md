@@ -28,3 +28,15 @@ Run node server/orders-test.mjs before deploying. Keep the bot token outside the
 Install deploy/ada-mail.service and supply RESEND_API_KEY, EMAIL_FROM and EMAIL_REPLY_TO in /etc/westie-ada/mail.env (root-only). Verify the sending domain in Resend. The separate Stripe receipt remains enabled. Run node server/orders-test.mjs before deploying changes to the queue.
 
 The same transaction that records a paid order inserts the paid email job. Confirming dispatch with a tracking number creates a shipped job. The worker uses one Resend idempotency key per order and event and retries up to 24 attempts with backoff. An accepted API request is not proof of inbox delivery. Check the Resend dashboard for bounces. After correcting sender configuration, requeue only failed, unaccepted jobs and check for prior submissions before retrying outside the Resend 24-hour deduplication window. The Telegram order card shows current email status on refresh.
+
+## Withdrawals and incident handling
+
+The form at /returns.html posts to /api/withdraw. Requests matching a paid live order and checkout email enqueue an acknowledgement and one Telegram job per operator. The public response deliberately hides whether an order exists. Check /returns, verify the quantity against the order and process the decision in Stripe. Closing a request leaves a held order on hold. Release it only after verifying the outcome. Use /start to refresh the keyboard.
+
+Configure the existing live Stripe destination to also receive payment_intent.payment_failed, charge.dispute.created and charge.refunded for incident reporting. In Resend subscribe https://westieada.com/api/resend/webhook to email.delivered, email.delivery_delayed, email.bounced, email.failed, email.suppressed and email.complained. Load RESEND_WEBHOOK_SECRET from /etc/westie-ada/resend-webhook.env via an optional EnvironmentFile drop-in on pet-guide.service, then restart it. Use the Resend signing secret for that destination only. Without it, the application rejects all delivery events and the monitor can only report queue failures.
+
+## Operations
+
+Install deploy/backup.py and deploy/monitor.py in /opt/pet-guide/ops and the four matching service and timer files in /etc/systemd/system. Pre-create /var/backups/westie-ada with mode 0700. After the application migrates the database, run systemctl daemon-reload, systemctl start ada-backup.service and systemctl enable --now ada-backup.timer ada-monitor.timer. Check journalctl -u ada-backup -u ada-monitor.
+
+Snapshots run every six hours UTC. Each is restored to a temporary file and checked before rotation (56 copies on the same host). For disaster recovery, maintain a separate encrypted off-site copy. To recover, stop the API and both workers, preserve the current database including WAL and SHM, and restore a verified snapshot to a clean orders.sqlite with the original ownership and permissions. Reconcile intervening orders against Stripe and check the notification queue for duplicate sends before restarting workers. The two-minute on-host monitor cannot report a total host or network outage. Use an independent HTTPS monitor for that case.

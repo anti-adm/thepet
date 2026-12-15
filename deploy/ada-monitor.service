@@ -1,0 +1,15 @@
+[Unit]
+Description=Westie Ada health checks
+After=network-online.target
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/westie-ada/orders.env
+EnvironmentFile=/etc/westie-ada/admins.env
+ExecStart=/usr/bin/python3 /opt/pet-guide/ops/monitor.py
+StateDirectory=ada-monitor
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077

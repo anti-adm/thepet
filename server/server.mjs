@@ -1,3 +1,5 @@
+import {verifyMailEvent,recordMailEvent} from './mail-events.mjs';
+import {validRequest,withdraw} from './returns.mjs';
 import {options,shippingDetails} from './shipping.mjs';
 import {init,enqueue,ref,admins} from './orders.mjs';
 import {market} from './market.mjs';
@@ -21,6 +23,9 @@ const catalog=JSON.parse(readFileSync(new URL('../dist/prices.json',import.meta.
 const ids=JSON.parse(readFileSync(new URL(live?'./price-ids-live.json':'./price-ids.json',import.meta.url)));
 db.exec('CREATE TABLE IF NOT EXISTS leash_orders(id TEXT PRIMARY KEY, session TEXT UNIQUE, status TEXT, created TEXT, country TEXT, currency TEXT, quantity INTEGER, total INTEGER, payment TEXT)');
 init(db);
+function incident(kind){
+ db.prepare('INSERT OR REPLACE INTO incidents VALUES (?,?)').run(kind,Date.now());
+}
 function matches(s,o){
  return s.livemode===live && s.mode==='payment' && s.metadata?.order_id===o.id && s.currency===o.currency && s.amount_total===o.total && s.id===o.session;
 }
@@ -54,7 +59,7 @@ async function reconcile(){
   for(const order of rows){
    cursor=order.rowid;
    try{record(order,await stripe.checkout.sessions.retrieve(order.session))}
-   catch(e){console.error('Reconciliation failed',e.type||e.name)}
+   catch(e){incident('reconciliation');console.error('Reconciliation failed',e.type||e.name)}
   }
   if(rows.length<20)cursor=0;
  }finally{busy=false}
@@ -63,13 +68,38 @@ if(live)setInterval(reconcile,60000).unref();
 const send=(res,status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(JSON.stringify(data));};
 const read=async req=>{let data='';for await(const chunk of req){data+=chunk;if(Buffer.byteLength(data)>65536)throw Error('Body too large');}return data;};
 const limits=new Map();
-function limited(req){const ip=req.headers['x-forwarded-for']||req.socket.remoteAddress;const now=Date.now();for(const [k,v]of limits)if(now>v.until)limits.delete(k);const v=limits.get(ip)||{count:0,until:now+60000};v.count++;limits.set(ip,v);return v.count>15;}
+function limited(req,key='checkout',cap=10){
+ const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').at(-1).trim();
+ const now=Date.now();
+ for(const [k,v]of limits)if(now>v.until)limits.delete(k);
+ return [key+':'+ip,key+':all'].some((k,i)=>{
+  const v=limits.get(k)||{count:0,until:now+60000};
+  v.count++;limits.set(k,v);
+  return v.count>(i?cap*50:cap);
+ });
+}
 const token=req=>(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('pet_order='))?.slice(10);
 http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,origin);
+ if(url.pathname==='/api/resend/webhook'&&req.method==='POST'){
+  const raw=await read(req);
+  if(!verifyMailEvent(raw,req.headers,process.env.RESEND_WEBHOOK_SECRET))return send(res,400,{error:'Invalid signature'});
+  recordMailEvent(db,JSON.parse(raw));
+  return send(res,200,{received:true});
+ }
+ if(url.pathname==='/api/withdraw'&&req.method==='POST'){
+  if(req.headers.origin!==origin)return send(res,403,{error:'Invalid origin'});
+  if(limited(req,'returns',6))return send(res,429,{error:'Please wait a minute.'});
+  let data;
+  try{data=JSON.parse(await read(req))}catch{}
+  if(!validRequest(data))return send(res,400,{error:'Check the form.'});
+  if(live)withdraw(db,data);
+  return send(res,202,{received:true});
+ }
  if(url.pathname==='/api/shipping'&&req.method==='POST'){
   if(req.headers.origin!==origin)return send(res,403,{error:'Invalid origin'});
   try{
+   if(limited(req,'shipping',60))return send(res,429,{error:'Please wait a minute.'});
    const {country,quantity,postal}=JSON.parse(await read(req));
    return send(res,200,{methods:options(country,quantity,postal)});
   }catch{return send(res,400,{error:'Check the postal code for your selected country.'})}
@@ -81,6 +111,18 @@ http.createServer(async(req,res)=>{try{
   let event;try{event=stripe.webhooks.constructEvent(await read(req),req.headers['stripe-signature'],STRIPE_WEBHOOK_SECRET);}catch{return send(res,400,{error:'Invalid signature'});}
   if(event.livemode!==live)return send(res,400,{error:'Wrong mode'});
   if(db.prepare('SELECT id FROM events WHERE id=?').get(event.id))return send(res,200,{received:true});
+  if(['payment_intent.payment_failed','charge.dispute.created','charge.refunded'].includes(event.type)){
+   const object=event.data.object;
+   const payment=object.payment_intent||object.id;
+   const affected=db.prepare('SELECT num FROM cards WHERE payment=? AND test=0').get(payment);
+   if(affected||object.metadata?.product==='ada_leash'){
+    incident(event.type);console.error('Payment incident',event.type);
+    if(affected){
+     for(const admin of admins)db.prepare('INSERT OR IGNORE INTO deliveries(num,channel,target,due) VALUES(?,?,?,?)').run(affected.num,'stripe:'+event.type+':'+event.id,admin,Date.now());
+     db.prepare("UPDATE fulfillment SET stage='hold',version=version+1 WHERE num=? AND stage IN ('waiting','packing')").run(affected.num);
+    }
+   }
+  }
   const relevant=['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired'];
   let session,order;
   if(relevant.includes(event.type)){
@@ -125,6 +167,7 @@ http.createServer(async(req,res)=>{try{
   return send(res,200,{clientSecret:session.client_secret,publicKey:STRIPE_PUBLIC_KEY},{'Set-Cookie':`pet_order=${id}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=86400`});
  }
  if(url.pathname==='/api/order'&&req.method==='GET'){
+  if(limited(req,'orders',60))return send(res,429,{error:'Please wait a minute.'});
   const order=db.prepare('SELECT * FROM leash_orders WHERE id=?').get(token(req)||'');
   if(!order?.session||url.searchParams.get('session_id')!==order.session)return send(res,404,{error:'No checkout found in this browser.'});
   const s=await stripe.checkout.sessions.retrieve(order.session);
@@ -134,4 +177,4 @@ http.createServer(async(req,res)=>{try{
   return send(res,200,{reference:card?ref(card):null,parcel:db.prepare("SELECT label,fee FROM parcels WHERE oid=?").get(order.id),country:order.country,quantity:order.quantity,total:order.total,currency:order.currency,paymentStatus:s.payment_status,confirmed:!!card,mode});
  }
  send(res,404,{error:'Not found'});
-}catch(e){console.error('Request failed:',e.type||e.name);send(res,500,{error:'Checkout is temporarily unavailable. Please try again.'});}}).listen(Number(PORT),'127.0.0.1',()=>console.log(mode+' checkout listening'));
+}catch(e){if(e.type?.startsWith('Stripe')||req.url.startsWith('/api/stripe/webhook'))incident('stripe');console.error('Request failed:',e.type||e.name);send(res,500,{error:'Checkout is temporarily unavailable. Please try again.'});}}).listen(Number(PORT),'127.0.0.1',()=>console.log(mode+' checkout listening'));

@@ -33,3 +33,19 @@ main.wrap.policies{display:block;max-width:740px;margin:48px auto 90px;font-size
 .policies h2{font:30px/1.2 Editorial,serif;margin:36px 0 12px}
 .policies p+p{margin-top:16px}.policies blockquote{margin:18px 0;padding:20px;background:var(--soft);border-radius:14px}
 #message{overflow-wrap:anywhere}#notice{margin:12px 0}#payment-form[hidden],#start-form[hidden],#review[hidden]{display:none}
+footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
+.returns h1{overflow-wrap:anywhere}.returns .support{margin:18px 0}
+#withdraw label:not([hidden]){display:block;margin:16px 0}
+#identity{margin-top:14px;overflow-wrap:anywhere}#back{padding:18px 0}
+#withdraw .cta{margin-top:24px}.returns #step:focus{outline:none}
+@media(min-width:761px) and (max-width:1070px){nav{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .gallery,.panel,#reviewReturn:not([hidden]),#rates:not([hidden]),#payment-form:not([hidden]),#message:not(:empty){animation:appear .32s ease-out}
+ article>h1,article>.price,article>.intro,article>.options,#order{animation:appear .42s ease-out backwards}
+ article>.price{animation-delay:.06s}article>.intro{animation-delay:.1s}article>.options,#order{animation-delay:.14s}
+ .cta,.thumb,.arrows button{transition:background .2s,box-shadow .2s,translate .2s,border-color .2s}
+ .cta:active,.arrows button:active{translate:0 2px}
+ #quick:not([hidden]){animation:appear .25s ease-out}
+ @media(hover:hover){.thumb:hover,.cta:enabled:hover{translate:0 -2px}.cta:enabled:hover{box-shadow:0 6px 16px #803c4d26}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

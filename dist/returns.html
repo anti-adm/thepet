@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Returns | Westie Ada</title>
+<link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="shop.css">
+<script type="module" src="returns.js"></script>
+</head><body>
+<header><div class="wrap bar"><a class="brand" href="./"><img src="assets/ada-logo.png" width="58" height="58" alt="">Westie Ada</a><a href="./">Back to shop</a></div></header>
+<main class="wrap payment returns"><section>
+<div class="kicker"><span></span>Order support</div>
+<h1>Returns &amp; <em>cancellations</em></h1>
+<p class="intro">You can cancel before dispatch or withdraw within 14 days of receiving your leash. You don’t need to give a reason.</p>
+<p>We’ll confirm receipt by email and contact you with return instructions. Please wait for the return address before posting your parcel.</p>
+<p class="support">Missing your order number or reporting a faulty item? <a class="policy" href="mailto:westieada@westieada.com">Email us</a> or call <a class="policy" href="tel:+4553575181">+45 5357 5181</a>.</p>
+<a class="policy" href="policies.html">Delivery, returns &amp; privacy</a>
+</section>
+<section class="panel"><h2 id="step" tabindex="-1">Your order</h2>
+<form id="withdraw">
+<label>Order number<input name="order" placeholder="WA-00001" maxlength="13" required pattern="([Ww][Aa]-)?[0-9]{1,10}" autocomplete="off"></label>
+<label>Full name<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>Email used at checkout<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>What would you like to return?<select name="scope"><option value="all">My entire order</option><option value="some">Part of my order</option></select></label>
+<label id="units" hidden>Number of leashes<input type="number" name="units" min="1" max="40" value="1"></label>
+<button class="cta">Review withdrawal</button></form>
+<div id="reviewReturn" hidden><p id="statement"></p><p id="identity"></p>
+<button type="button" class="policy" id="back">Edit details</button>
+<button type="button" class="cta" id="confirm">Confirm withdrawal</button></div>
+<p role="status" id="message"></p>
+<noscript>Please email westieada@westieada.com to withdraw from your order.</noscript>
+</section></main></body></html>
