@@ -1,5 +1,5 @@
 [Unit]
-Description=Pet Guide sandbox checkout
+Description=Westie Ada checkout
 After=network-online.target
 Wants=network-online.target
 [Service]

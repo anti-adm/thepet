@@ -2,3 +2,7 @@ node_modules/
 .env*
 *.sqlite*
 server/price-ids.json
+server/price-ids-live.json
+*.env
+.DS_Store
+deploy/Westie Ada *.command

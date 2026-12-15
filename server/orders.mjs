@@ -5,6 +5,7 @@ export const amount=o=>o.total/minor(o.currency.toUpperCase())+' '+o.currency.to
 export const ref=o=>'WA-'+String(o.num).padStart(5,'0');
 export function init(db){
  db.exec(`PRAGMA busy_timeout=5000;
+ CREATE TABLE IF NOT EXISTS contacts(oid TEXT PRIMARY KEY,phone TEXT);
  CREATE TABLE IF NOT EXISTS parcels(oid TEXT PRIMARY KEY,label TEXT,fee INTEGER,grams INTEGER,origin TEXT,destination TEXT);
  CREATE TABLE IF NOT EXISTS fulfillment(num INTEGER PRIMARY KEY AUTOINCREMENT, oid TEXT UNIQUE, test INTEGER, email TEXT, recipient TEXT, address TEXT, paid INTEGER, stage TEXT DEFAULT 'waiting', tracking TEXT, version INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS deliveries(num INTEGER, channel TEXT, target TEXT, due INTEGER, tries INTEGER DEFAULT 0, result TEXT, error TEXT, PRIMARY KEY(num,channel,target));
@@ -23,6 +24,7 @@ export function enqueue(db,order,session,recipients=admins){
  const r=db.prepare('INSERT OR IGNORE INTO fulfillment(oid,test,email,recipient,address,paid,stage) VALUES(?,?,?,?,?,?,?)')
  .run(order.id,+!session.livemode,email,ship?.name||'',address,now,a.country===order.country&&a.line1?'waiting':'hold');
  if(!r.changes)return;
+ if(ship?.phone)db.prepare('INSERT OR IGNORE INTO contacts VALUES(?,?)').run(order.id,ship.phone);
  const add=db.prepare('INSERT OR IGNORE INTO deliveries(num,channel,target,due) VALUES(?,?,?,?)');
  for(const id of recipients)add.run(r.lastInsertRowid,'telegram',id,now);
 }

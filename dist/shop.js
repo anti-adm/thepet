@@ -62,8 +62,17 @@ $('apply').onclick=()=>{
 new IntersectionObserver(([entry])=>{$('quick').hidden=entry.boundingClientRect.top<=innerHeight+66},{rootMargin:'0px 0px 65px 0px'}).observe($('order'));
 $('quick').onclick=$('order').onclick=()=>{if(country==='OTHER')return $('region').click();location.href='checkout.html?country='+country+'&quantity='+quantity};
 render();
+try{
+ const {mode}=await fetch('/api/health',{cache:'no-store'}).then(r=>r.json());
+ if(!['live','sandbox'].includes(mode))throw Error();
+ if(mode==='sandbox'){
+  $('notice').textContent='Test mode. No charge or shipment.';
+  for(const id of ['order','quick'])$(id).firstChild.nodeValue='Test checkout ';
+ }
+ $('order').disabled=$('quick').disabled=false;
+}catch{$('notice').textContent='Checkout is unavailable. Please try again later.'}
 if(!markets.includes(saved)){
  const region=await fetch('/api/market').then(r=>r.json()).catch(()=>null);
  const c=region?.country||new Intl.Locale(navigator.language).region;
- if(!saved&&!$('country').open){country=markets.includes(c)?c:'OTHER';render()}
+ if(!markets.includes(saved)&&!$('country').open){country=markets.includes(c)?c:'OTHER';render()}
 }

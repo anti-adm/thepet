@@ -21,7 +21,7 @@ try{
  assert.equal((await fetch(base+'/api/checkout',{method:'POST',headers:{Origin:'https://evil.example'},body:'{}'})).status,403);
  assert.equal((await fetch(base+'/api/checkout',{method:'POST',headers:{Origin:'https://westieada.com'},body:'{}'})).status,400);
  const checkout=body=>fetch(base+'/api/checkout',{method:'POST',headers:{Origin:'https://westieada.com'},body:JSON.stringify(body)});
- const sample={sandboxAcknowledged:true,email:'test@example.com',country:'DE',quantity:1,currency:'EUR',total:4000,method:'gls',address:{name:'Test',line1:'Test 1',line2:'',city:'Berlin',state:'',postal_code:'10115'}};
+ const sample={sandboxAcknowledged:true,email:'test@example.com',country:'DE',quantity:1,currency:'EUR',total:4000,method:'gls',address:{name:'Test',phone:'+49123456789',line1:'Test 1',line2:'',city:'Berlin',state:'',postal_code:'10115'}};
  assert.equal((await checkout(sample)).status,409);
  assert.equal((await checkout({...sample,method:'unknown'})).status,400);
  assert.equal((await fetch(base+'/api/order')).status,404);

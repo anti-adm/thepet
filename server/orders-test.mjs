@@ -29,4 +29,8 @@ assert.equal(current().tracking,'DK1234');
 add('d',{...sample,livemode:true,collected_information:null});
 assert.equal(one("SELECT stage FROM cards WHERE oid='d'").stage,'hold');
 assert.equal(one("SELECT count(*) n FROM deliveries WHERE channel='email'").n,0);
+add('e',{...sample,livemode:true,collected_information:null,shipping_details:{phone:'+4512345678',name:'Test',address:{country:'DE',line1:'Test'}}});
+assert.equal(one("SELECT phone FROM contacts WHERE oid='e'").phone,'+4512345678');
+assert.equal(one("SELECT test FROM cards WHERE oid='e'").test,0);
+assert.equal(one("SELECT count(*) n FROM deliveries JOIN cards USING(num) WHERE oid='e'").n,3);
 console.log('PASS: paid-only queue, duplicate suppression, three recipients, concurrent actions, missing address, tracking, email disabled');

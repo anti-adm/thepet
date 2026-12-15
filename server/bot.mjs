@@ -21,29 +21,31 @@ const menu=button('Все разделы','menu');
 const send=(chat_id,text,rows=[])=>tg('sendMessage',{chat_id,text,protect_content:true,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:rows}});
 const clean=x=>String(x||'—').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,320);
 function home(id){
- const count=s=>get('SELECT count(*) n FROM fulfillment WHERE stage=?',s).n;
+ const count=s=>get('SELECT count(*) n FROM fulfillment WHERE test=0 AND stage=?',s).n;
  return send(id,'Westie Ada · Заказы\nВыберите раздел или отправьте номер вида WA-00001.',[
  ...Object.entries(states).map(([k,v])=>[button(v+' · '+count(k),'list:'+k+':0')]),
- [button('Все заказы','list:all:0'),button('Сводка','stats')] ]);
+ [button('Все заказы','list:all:0'),button('Сводка','stats')],[button('Архив тестов','list:tests:0')] ]);
 }
 function list(id,key,page){
- if(!(Object.hasOwn(states,key)||key==='all')||!Number.isSafeInteger(page)||page<0)return home(id);
- const orders=db.prepare("SELECT * FROM cards WHERE stage=? OR ?='all' ORDER BY num DESC LIMIT 7 OFFSET ?").all(key,key,page*6);
+ if(!(Object.hasOwn(states,key)||key==='all'||key==='tests')||!Number.isSafeInteger(page)||page<0)return home(id);
+ const orders=db.prepare("SELECT * FROM cards WHERE test=? AND (stage=? OR ? IN ('all','tests')) ORDER BY num DESC LIMIT 7 OFFSET ?").all(+(key==='tests'),key,key,page*6);
  const rows=orders.slice(0,6).map(o=>[button((o.test?'ТЕСТ · ':'')+ref(o)+' · '+amount(o)+' · '+o.country,'view:'+o.num)]);
  const pages=[];
  if(page)pages.push(button('Назад','list:'+key+':'+(page-1)));
  if(orders.length>6)pages.push(button('Далее','list:'+key+':'+(page+1)));
  if(pages.length)rows.push(pages);
- return send(id,(states[key]||'Все заказы')+(orders.length?'':' · пока пусто'),[...rows,[menu]]);
+ return send(id,(states[key]||(key==='tests'?'Архив тестов':'Все заказы'))+(orders.length?'':' · пока пусто'),[...rows,[menu]]);
 }
 function show(id,o,fresh=false,details=false,message_id=null){
  const action=(title,key)=>button(title,key+':'+o.num+':'+o.version);
  const rows=[];
+ if(!o.test){
  if(o.stage==='waiting')rows.push([action('Взять в сборку','packing')]);
  if(o.stage==='packing')rows.push([action('Ввести трек-номер','track')]);
  if(o.stage==='sent')rows.push([action('Отметить доставленным','done')]);
  if(o.stage==='hold')rows.push([action('Вернуть в работу',o.tracking?'sent':'waiting')]);
  else if(o.stage!=='done')rows.push([action('На проверку','hold')]);
+ }
  rows.push([action(details?'Скрыть контакты':'Адрес и контакты',details?'view':'details'),action('Обновить','view')],[menu]);
  const parcel=get('SELECT * FROM parcels WHERE oid=?',o.oid);
  const text=[o.test?'ТЕСТ · НЕ ОТПРАВЛЯТЬ':'Westie Ada',(fresh?'Новый заказ · ':'')+ref(o),'Оплачено · '+amount(o),
@@ -52,7 +54,7 @@ function show(id,o,fresh=false,details=false,message_id=null){
  parcel?parcel.label+' · '+parcel.grams+' г · из '+parcel.origin:'',
  'Страна: '+o.country,'Статус: '+states[o.stage],new Date(o.paid).toLocaleString('ru-RU',{timeZone:'Europe/Copenhagen'})+' (Дания)',
  o.tracking?'Трек: '+o.tracking:'',
- details?['Контакты получателя',clean(o.recipient),clean(o.address),clean(o.email)].join('\n'):''].filter(Boolean).join('\n');
+ details?['Контакты получателя',clean(o.recipient),clean(o.address),clean(o.email),clean(get('SELECT phone FROM contacts WHERE oid=?',o.oid)?.phone)].join('\n'):''].filter(Boolean).join('\n');
  if(message_id)return tg('editMessageText',{chat_id:id,message_id,text,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:rows}});
  return send(id,text,rows);
 }
@@ -67,7 +69,7 @@ async function update(u){
  const [num,version]=pending.split(':');
  const o=card(+num);
  if(!/^[A-Za-z0-9-]{4,48}$/.test(text))return send(id,'Введите трек-номер латиницей и цифрами или нажмите /cancel.');
- if(o?.stage==='packing'&&o.version===+version){
+ if(!o?.test&&o?.stage==='packing'&&o.version===+version){
  set('track'+id,'');set('draft'+id,num+':'+version+':'+text);
  return send(id,ref(o)+' · '+text+'\nПодтвердить отправку?',[ [button('Да, отправлен','ship:'+num+':'+version+':'+text)],[menu] ]);
  }
@@ -85,8 +87,8 @@ async function update(u){
  if(cmd==='menu')return home(id);
  if(cmd==='list')return list(id,param,+v);
  if(cmd==='stats'){
- const rows=db.prepare('SELECT test,currency,count(*) n,sum(quantity) q,sum(total) total FROM cards GROUP BY test,currency').all();
- const failures=get('SELECT count(*) n FROM deliveries WHERE result IS NULL AND error IS NOT NULL').n;
+ const rows=db.prepare('SELECT test,currency,count(*) n,sum(quantity) q,sum(total) total FROM cards WHERE test=0 GROUP BY test,currency').all();
+ const failures=get('SELECT count(*) n FROM deliveries JOIN cards USING(num) WHERE cards.test=0 AND result IS NULL AND error IS NOT NULL').n;
  return send(id,['Оплаченные заказы · за всё время',...rows.map(r=>(r.test?'Тест · ':'')+r.n+' заказов · '+r.q+' шт. · '+amount(r)),'Ошибок уведомлений: '+failures].join('\n'),[[menu]]);
  }
  const o=card(+param);
@@ -95,7 +97,7 @@ async function update(u){
  if(cmd==='view'&&m.text?.includes('Контакты получателя'))await tg('deleteMessage',{chat_id:id,message_id:m.message_id}).catch(()=>{});
  return show(id,o,false,cmd==='details');
  }
- if(+v!==o.version)return show(id,o);
+ if(o.test||+v!==o.version)return show(id,o);
  if(cmd==='track'&&o.stage==='packing'){
  set('track'+id,o.num+':'+o.version);
  return send(id,ref(o)+' · Введите трек-номер. Отмена — /cancel.');

@@ -1,12 +1,12 @@
 # Westie Ada — stroller leash
 
-Serve dist/ at the domain root. The current checkout is Stripe sandbox only. Includes test shipping charges and Telegram fulfillment tracking. Email and carrier booking are off. The archived guide stays outside the web root.
+Serve dist/ at the domain root. Checkout defaults to sandbox. The live service uses deploy/stripe-live.conf, a separate restricted key and server/price-ids-live.json. Keep live credentials outside the repository. Stripe receives receipt_email for live payments. Carrier booking is manual. The archived guide stays outside the web root.
 
 Use Node 22.13+ and npm ci. Supply STRIPE_SECRET_KEY, STRIPE_PUBLIC_KEY and STRIPE_WEBHOOK_SECRET via a private service environment. Run node server/catalog-setup.mjs with the sandbox key to provision the product and fixed prices in dist/prices.json. Keep generated server/price-ids.json on the server. Deploy dist/catalog.mjs and dist/prices.json alongside the backend, matching the public files. Run npm run test:integration and npm start. Proxy /api to the loopback server and set X-Forwarded-For on the trusted proxy. Use DATA_DIR for persistent SQLite storage.
 
-The endpoint /api/stripe/webhook handles checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired. Only a signed webhook updates the paid status. The selected destination determines currency. Choose a specific destination before checkout.
+The endpoint /api/stripe/webhook handles checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired. The signed webhook, customer return and live reconciliation worker retrieve the session from Stripe and verify its mode, order ID, product, currency, shipping and total before queuing fulfillment. The selected destination determines currency. Choose a specific destination before checkout.
 
-## Sandbox shipping
+## Fixed-rate shipping
 
 POST /api/shipping returns estimates by country, postal code and quantity. Checkout revalidates the address fields, selected method and total on the server. DK 2980 is the dispatch postcode. Each unit adds 500 g to a single parcel, capped at 20 kg with a lower PostNord quantity cap of 15. No inventory is tracked.
 
@@ -16,7 +16,7 @@ Place DB-IP Country Lite at /opt/pet-guide/country.mmdb or set COUNTRY_DB. Refre
 
 ## Order desk
 
-The signed checkout webhook verifies orders with Stripe and records fulfillment and one outbox job per authorized private chat in the same SQLite transaction. Email is off. Test orders are labelled in Telegram and never trigger a physical shipment. The operator must manually confirm tracking and delivery. A status change updates original notifications on a best-effort basis. Reopen the card for authoritative state. Refunds and disputes still require manual review in Stripe.
+The signed checkout webhook verifies orders with Stripe and records fulfillment and one outbox job per authorized private chat in the same SQLite transaction. Custom email is off. Test orders are labelled in Telegram and never trigger a physical shipment. The operator must manually confirm tracking and delivery. A status change updates original notifications on a best-effort basis. Reopen the card for authoritative state. Refunds and disputes still require manual review in Stripe.
 
 Set ADA_ADMINS to comma-separated numeric IDs in /etc/westie-ada/admins.env and ADA_BOT_TOKEN in /etc/westie-ada/orders.env (root-only). Install deploy/ada-admins.conf as a pet-guide.service drop-in and deploy/ada-orders.service as the polling worker. Restart both units after changing admins. Run only one poller per token. Each operator starts the bot in private. Use /start, /waiting, /sent, /cancel or send WA-00001. Failed jobs retry up to 12 attempts. /start requeues undelivered jobs for that operator. If Telegram accepts a message but times out before its response arrives, the retry may produce a duplicate card, not a second order.
 

@@ -40,5 +40,7 @@ export function shippingDetails(country,fields){
  }
  const {name,line1,line2,city,state,postal_code}=out;
  if(!name||!line1||!city||!postal_code||(['US','CA','AU','BR','IN','MX'].includes(country)&&!state))return null;
- return {name,address:{line1,city,country,postal_code,...(state?{state}:{}),...(line2?{line2}:{})}};
+ const phone=typeof fields.phone==='string'?fields.phone.replace(/[ ().-]/g,''):'';
+ if(!/^\+?[0-9]{7,15}$/.test(phone))return null;
+ return {name,phone,address:{line1,city,country,postal_code,...(state?{state}:{}),...(line2?{line2}:{})}};
 }
