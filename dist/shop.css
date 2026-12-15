@@ -92,7 +92,7 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
 .answer{padding-bottom:18px}
 .answer p{margin:0;color:#604c47;font-size:16px;line-height:1.6}
 .answer p+p{margin-top:12px}
-.answer dl{display:flex;gap:25px;flex-wrap:wrap}
+.answer dl{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .answer dl div{display:grid;gap:3px}
 .answer dt{font-size:14px;color:#745953}
 .answer dd{margin:0}
@@ -107,8 +107,12 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
 #zoom img,.enlarged img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;touch-action:pan-y pinch-zoom}
 .outgoing{position:absolute;inset:0;pointer-events:none}
 #zoom svg,.close{position:absolute;background:var(--paper);border-radius:50%;width:44px;height:44px;padding:12px;right:16px;bottom:16px;z-index:1}
-.strip{gap:clamp(6px,.75vw,12px);margin-top:15px}
-.thumb{border:2px solid transparent;border-radius:14px;padding:3px;width:14.5%;min-width:0;overflow:hidden}
+.strip{gap:12px;margin-top:12px}
+.thumbs{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{border:2px solid transparent;border-radius:13px;padding:2px;flex:1 0 44px;min-width:0;overflow:hidden}
+.thumb:focus-visible{outline-offset:-3px}
+.strip .arrows{flex:none}
 .thumb img{width:100%;height:auto;aspect-ratio:1;border-radius:9px}
 .thumb[aria-pressed=true]{border-color:var(--wine)}
 .arrows{margin-left:auto;gap:8px}
@@ -139,7 +143,6 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
 @media(min-width:761px) and (max-width:1069px){
  .product{grid-template-columns:1fr 1fr;gap:30px}
  .strip .arrows{display:none}
- .thumb{width:20%}
  .trail{gap:11px;right:5%;top:-6px}.trail svg{width:20px;height:20px}
  .purchase{gap:10px}#delivery{padding:14px;column-gap:10px}
  .foot-top .brand{font-size:26px}.foot-top .brand img{width:43px;height:43px}
@@ -152,8 +155,8 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
  .product article{display:grid;grid-template-columns:minmax(0,1fr)}
  .gallery{position:relative;top:0}
  .photo{border-radius:17px}
- .strip{gap:6px;margin:10px -3px 20px}
- .thumb{width:20%;border-radius:12px;padding:2px}
+ .strip{margin:6px -3px 16px}
+ .thumb{flex-basis:clamp(55px,15.2vw,64px);border-radius:12px}
  .strip .arrows{display:none}
  #zoom svg{right:12px;bottom:12px;width:40px;height:40px;padding:10px}
  .product h1{font-size:clamp(36px,11vw,57px);margin-bottom:20px}
@@ -182,7 +185,7 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
 @media(max-width:600px){
  .moments{grid-template-columns:1fr 1fr;gap:23px 14px}
  .moments button:first-child{grid-column:1/-1}
- .moments button:first-child img{aspect-ratio:1.27;object-position:50% 22%}
+ .moments button:first-child img{aspect-ratio:1.16;object-position:50% 6%}
 }
 @media(max-width:366px){
  .trail{right:2%;gap:7px}
@@ -203,7 +206,7 @@ footer .bar{flex-wrap:wrap;padding:22px 0;gap:14px 22px}
  .product article>.intro,.thumb:nth-child(2){animation-delay:.15s}
  .product article>.purchase,.thumb:nth-child(3){animation-delay:.19s}
  .product article>.hint,.thumb:nth-child(4){animation-delay:.23s}
- .product article>#delivery,.thumb:nth-child(5){animation-delay:.27s}
+ .product article>#delivery,.thumb:nth-child(n+5){animation-delay:.27s}
  .product article>#details,.strip .arrows{animation-delay:.31s}
  .product article>.trail{animation:none}
  .trail svg{animation:step .42s .42s var(--ease) backwards}

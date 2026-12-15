@@ -3,11 +3,12 @@ const $=id=>document.getElementById(id);
 const thumbs=[...document.querySelectorAll('.thumb')];
 const hero=$('hero'),light=$('light'),large=light.querySelector('img');
 const motion=matchMedia('(prefers-reduced-motion: no-preference)');
-const sources=thumbs.map((b,i)=>({
-  src:'assets/leash-'+(i+1)+'.webp?v=gallery2',
-  small:'assets/leash-'+(i+1)+'-660.webp',
-  alt:b.querySelector('img').alt
-}));
+const rail=document.querySelector('.thumbs');
+const sources=thumbs.map(button=>{
+  const image=button.querySelector('img');
+  const base=image.getAttribute('src').replace(/-thumb\.webp$/,'');
+  return {src:base+'.webp?v=gallery2',small:base+'-660.webp',alt:image.alt};
+});
 let index=0,sequence=0,quantity=1;
 function animate(el,frames,duration){
   if(!motion.matches || !el.animate)return;
@@ -15,6 +16,12 @@ function animate(el,frames,duration){
 }
 function labelPhotos(){
   thumbs.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===index)));
+  const selected=thumbs[index];
+  if(rail.scrollWidth>rail.clientWidth){
+    const center=selected.offsetLeft+(selected.offsetWidth-rail.clientWidth)/2;
+    rail.scrollTo({left:center,behavior:motion.matches?'smooth':'instant'});
+  }
+  $('zoom').setAttribute('aria-label','Enlarge photo: '+selected.getAttribute('aria-label'));
   $('count').textContent=(index+1)+' / '+thumbs.length;
   $('photo-status').textContent='Photo '+(index+1)+' of '+thumbs.length+'. '+sources[index].alt;
 }
@@ -59,8 +66,13 @@ async function slide(i,direction=Math.sign(i-index),opening=false){
   }
 }
 function enlarge(i){
-  large.src=sources[i].src;
+  // Keep the already loaded photo visible while the full-size image decodes.
+  large.parentNode.querySelector('.outgoing')?.remove();
+  large.getAnimations().forEach(a=>a.cancel());
+  const preview=thumbs[i].getAttribute('aria-pressed')==='true'?hero:thumbs[i].querySelector('img');
+  large.src=preview.currentSrc||preview.src;
   large.alt=sources[i].alt;
+  $('count').textContent=(i+1)+' / '+thumbs.length;
   light.showModal();slide(i,0,true);
 }
 thumbs.forEach((b,i)=>b.onclick=()=>slide(i));
