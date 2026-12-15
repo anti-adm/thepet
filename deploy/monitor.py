@@ -7,12 +7,12 @@ def fetch(url,body=None):
     req=urllib.request.Request(url,data=json.dumps(body).encode() if body else None,headers={'Content-Type':'application/json','User-Agent':'AdaHealth/1'})
     with urllib.request.urlopen(req,timeout=8) as response:
         return response.read(150000)
-for path,pattern in [('/',b'id="order"'),('/api/health',b'"mode":"live"'),('/returns.html',b'id="withdraw"')]:
+for path,pattern in [('/',b'id="order"'),('/api/health',b'"mode":"live"'),('/desk/',b'id="signin"'),('/returns.html',b'id="withdraw"')]:
     try:
         page=fetch('https://westieada.com'+path)
         if pattern not in page or (path=='/api/health' and not json.loads(page).get('webhookConfigured')): raise ValueError()
     except Exception: problems[path]='Проверьте https://westieada.com'+path
-for unit in ('pet-guide','ada-orders','ada-mail','ada-backup.timer'):
+for unit in ('pet-guide','ada-orders','ada-mail','ada-desk','ada-backup.timer'):
     if subprocess.run(['systemctl','is-active','--quiet',unit]).returncode:
         problems[unit]='Не работает '+unit
 backups=pathlib.Path('/var/backups/westie-ada')

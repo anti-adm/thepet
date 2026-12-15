@@ -12,6 +12,10 @@ with tempfile.TemporaryDirectory(dir=root) as tmp:
     target=sqlite3.connect(snap)
     src.backup(target,pages=512)
     target.execute('PRAGMA journal_mode=DELETE')
+    for table in ('desk_logins','desk_sessions'):
+        if target.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone():
+            target.execute('DELETE FROM '+table)
+    target.commit()
     target.close()
     src.close()
     restored=pathlib.Path(tmp)/'restore.sqlite'
@@ -19,7 +23,7 @@ with tempfile.TemporaryDirectory(dir=root) as tmp:
     db=sqlite3.connect(restored.as_uri()+'?mode=ro',uri=True)
     if db.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]:
         raise RuntimeError('Restore failed integrity check')
-    for table in ('leash_orders','cards','deliveries','events','parcels','withdrawals','contacts','mail_events','incidents','changes'):
+    for table in ('leash_orders','cards','deliveries','events','parcels','withdrawals','contacts','mail_events','incidents','changes','desk_notes','desk_replies'):
         db.execute(f'SELECT count(*) FROM {table}').fetchone()
     if db.execute('SELECT count(*) FROM fulfillment').fetchone()!=db.execute('SELECT count(*) FROM cards').fetchone():
         raise RuntimeError('Unlinked orders')

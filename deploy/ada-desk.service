@@ -1,0 +1,21 @@
+[Unit]
+Description=Westie Ada order desk
+After=network-online.target pet-guide.service
+[Service]
+User=pet-guide
+Group=pet-guide
+WorkingDirectory=/opt/pet-guide
+EnvironmentFile=/etc/westie-ada/admins.env
+EnvironmentFile=-/etc/westie-ada/gmail.env
+ExecStart=/usr/bin/node desk/main.mjs
+Restart=always
+RestartSec=4
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pet-guide
+MemoryMax=230M
+[Install]
+WantedBy=multi-user.target

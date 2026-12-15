@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westie Ada · Заказы</title>
+<link rel="icon" href="/assets/favicon.png"><link rel="stylesheet" href="./desk.css">
+<script type="module" src="./desk.js"></script>
+</head><body>
+<template id="brand"><div class="brand"><img width="46" height="46" alt="" src="/assets/ada-logo.png">Westie Ada</div></template>
+<main id="login" hidden>
+<section class="welcome">
+<div class="portrait"><img src="/assets/ada-hero.webp" alt="Ада"></div>
+<div class="entry"><div data-brand></div>
+<h1>Вход в панель</h1>
+<div id="signin">
+<button id="go" class="primary"><span data-icon="telegram"></span>Войти через Telegram</button>
+<div id="pending" hidden><div id="number"></div><p>Сверьте номер в боте и разрешите вход.</p>
+<a target="_blank" rel="noopener noreferrer" id="link" class="primary">Открыть Telegram</a>
+<button id="again">Начать заново</button></div>
+<p id="loginError" class="error" role="alert"></p>
+</div></div></section>
+</main>
+<main id="app" hidden>
+<aside id="rail"><div data-brand></div><nav id="nav" aria-label="Разделы"></nav>
+<div class="bottom"><a href="/" target="_blank" rel="noopener"><span data-icon="shop"></span>Магазин<span data-icon="external"></span></a>
+<button id="logout"><span data-icon="exit"></span>Выйти</button></div>
+</aside>
+<section class="work">
+<header><button id="burger" aria-label="Меню" data-icon="menu"></button><div data-brand></div><div class="sync"><i></i><span id="time"></span></div><button id="refresh" aria-label="Обновить" data-icon="refresh"></button></header>
+<div id="heading"><h1 id="title"></h1><label class="search" id="query"><span data-icon="search"></span><input id="q" type="search" aria-label="Найти заказ" placeholder="Номер, имя, почта или трек"></label></div>
+<div id="stats"></div>
+<div id="content"></div><div id="pager"></div>
+</section>
+<button id="shade" hidden aria-label="Закрыть меню"></button>
+</main>
+<dialog id="drawer"><div class="cap"><h2 id="caption"></h2><button id="close" aria-label="Закрыть" data-icon="close"></button></div>
+<div id="detail"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

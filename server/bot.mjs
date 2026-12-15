@@ -1,3 +1,4 @@
+import {claim,decide,setupAuth} from './desk-auth.mjs';
 import {advanceReturn} from './returns.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -6,6 +7,10 @@ const {ADA_BOT_TOKEN,DATA_DIR='/var/lib/pet-guide'}=process.env;
 if(!admins.length||!ADA_BOT_TOKEN)throw Error('Missing bot settings');
 const db=new DatabaseSync(DATA_DIR+'/orders.sqlite');
 init(db);
+setupAuth(db);
+function access(id){
+ return send(id,'Westie Ada',[[{text:'Открыть панель',url:'https://westieada.com/desk/'}]]);
+}
 const get=(sql,...p)=>db.prepare(sql).get(...p),run=(sql,...p)=>db.prepare(sql).run(...p);
 const card=n=>get('SELECT * FROM cards WHERE num=?',n);
 const state=k=>get('SELECT v FROM bot_state WHERE k=?',k)?.v;
@@ -54,7 +59,7 @@ function home(id){
  const count=s=>get('SELECT count(*) n FROM fulfillment WHERE test=0 AND stage=?',s).n;
  return send(id,'Westie Ada · Заказы\nВыберите раздел или отправьте номер вида WA-00001.',[
  ...Object.entries(states).map(([k,v])=>[button(v+' · '+count(k),'list:'+k+':0')]),
- [button('Все заказы','list:all:0'),button('Сводка','stats')],[button('Возвраты · '+get("SELECT count(*) n FROM withdrawals WHERE status!='closed'").n,'returns:0'),button('Поиск','search')],[button('Архив тестов','list:tests:0')] ]);
+ [button('Все заказы','list:all:0'),button('Сводка','stats')],[button('Возвраты · '+get("SELECT count(*) n FROM withdrawals WHERE status!='closed'").n,'returns:0'),button('Поиск','search')],[button('Войти в панель','desk'),button('Архив тестов','list:tests:0')] ]);
 }
 function list(id,key,page){
  if(!(Object.hasOwn(states,key)||key==='all'||key==='tests')||!Number.isSafeInteger(page)||page<0)return home(id);
@@ -98,6 +103,21 @@ async function update(u){
  if(cb)await tg('answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
  const text=m.text?.trim()||'';
  const [cmd,param,v]=cb?.data?.split(':')||[];
+ const request=text.match(/^\/start(?:@\w+)? desk_([a-f0-9]{40})$/);
+ if(!cb&&request){
+  const number=claim(db,request[1],id);
+  if(!number)return send(id,'Ссылка устарела. Начните вход на сайте заново.');
+  return send(id,'Вход в Westie Ada · '+number+'\nРазрешайте доступ к заказам и почте, только если сами открыли westieada.com/desk/ и номер совпадает.',[[button('Разрешить','approve:'+request[1]),button('Отклонить','deny:'+request[1])]]);
+ }
+ if(cmd==='approve'||cmd==='deny'){
+  const ok=decide(db,param,id,cmd==='approve');
+  return tg('editMessageText',{chat_id:id,message_id:m.message_id,text:!ok?'Запрос уже обработан или истёк.':cmd==='approve'?'Вход разрешён. Вернитесь в браузер.':'Вход отклонён.',reply_markup:{inline_keyboard:[]}});
+ }
+ if(text==='/logout'&&!cb){
+  run('DELETE FROM desk_sessions WHERE actor=?',id);
+  run('DELETE FROM desk_logins WHERE actor=?',id);
+  return send(id,'Ваши сеансы панели завершены.');
+ }
  const searching=state('search'+id);
  if(searching)set('search'+id,'');
  if(searching&&!cb&&!text.startsWith('/')){
@@ -121,12 +141,14 @@ async function update(u){
  if(text.startsWith('/start'))run("UPDATE deliveries SET due=?,tries=0 WHERE channel='telegram' AND target=? AND result IS NULL",Date.now(),id);
  const n=text.match(/^(?:WA-)?(\d{1,10})$/i)?.[1];
  if(n)return card(+n)?show(id,card(+n)):send(id,'Заказ не найден.',[[menu]]);
+ if(text==='/desk'&&Date.now()/1000-m.date<180)return access(id);
  if(text==='/waiting')return list(id,'waiting',0);
  if(text==='/returns')return returnList(id);
  if(text.startsWith('/find '))return search(id,text.slice(6));
  if(text==='/sent')return list(id,'sent',0);
  return home(id);
  }
+ if(cmd==='desk')return access(id);
  if(cmd==='search'){set('search'+id,'1');return send(id,'Введите номер заказа, трек-номер, имя или email. Отмена — /cancel.',[[menu]])}
  if(cmd==='returns')return returnList(id,+param);
  if(cmd==='case')return returnCard(id,+param);
@@ -174,6 +196,15 @@ async function deliver(job){
  try{
  if(!admins.includes(job.target))return run("UPDATE deliveries SET result='removed' WHERE num=? AND channel=? AND target=?",...keys);
  const [type,event]=job.channel.split(':');
+ if(type==='refresh'){
+  const source=get("SELECT result FROM deliveries WHERE num=? AND channel='telegram' AND target=?",job.num,job.target);
+  if(Number(source?.result)){
+   try{await show(job.target,o,false,false,Number(source.result))}
+   catch(e){if(e.status!==400)throw e}
+  }
+  run("UPDATE deliveries SET result='updated',error=NULL WHERE num=? AND channel=? AND target=?",...keys);
+  return;
+ }
  const result=(await (type==='withdrawal'?returnCard(job.target,+event):
   type==='bounce'?send(job.target,'Проверьте доставку письма · '+ref(o)+' · '+event,[[button('Открыть заказ','view:'+o.num)]]):
   type==='stripe'?send(job.target,'Stripe · '+ref(o)+' · '+event,[[button('Проверить заказ','view:'+o.num)]]):
@@ -186,7 +217,7 @@ async function deliver(job){
 }
 async function queue(){
  for(;;){
- const jobs=db.prepare("SELECT * FROM deliveries WHERE (channel='telegram' OR channel LIKE 'withdrawal:%' OR channel LIKE 'stripe:%' OR channel LIKE 'bounce:%') AND result IS NULL AND due<=? AND tries<12 ORDER BY due LIMIT 4").all(Date.now());
+ const jobs=db.prepare("SELECT * FROM deliveries WHERE (channel='telegram' OR channel LIKE 'refresh:%' OR channel LIKE 'withdrawal:%' OR channel LIKE 'stripe:%' OR channel LIKE 'bounce:%') AND result IS NULL AND due<=? AND tries<12 ORDER BY due LIMIT 4").all(Date.now());
  await Promise.all(jobs.map(deliver));
  await wait(1100);
  }

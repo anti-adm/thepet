@@ -1,0 +1,17 @@
+{
+  "name": "desk",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node test.mjs",
+    "start": "node main.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "imapflow": "^2.15.0",
+    "mailparser": "^3.15.5",
+    "nodemailer": "^10.6.7"
+  },
+  "private": true
+}

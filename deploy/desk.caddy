@@ -1,0 +1,4 @@
+redir /desk /desk/ 308
+handle /desk/* {
+    reverse_proxy 127.0.0.1:8793
+}
