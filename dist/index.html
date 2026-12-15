@@ -3,50 +3,89 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hands-Free Stroller Dog Leash | Westie Ada</title>
-<meta name="description" content="Keep both hands on the stroller while your dog walks beside you. Explore the Westie Ada leash, check shipping from Denmark and see what’s included.">
-<meta property="og:image" content="https://westieada.com/assets/leash-1.webp">
+<meta name="description" content="A compact orange leash with a reel and stroller strap. See how it fits, choose your destination and check shipping from Denmark.">
+<meta name="theme-color" content="#fcf8f3">
+<meta property="og:title" content="Hands-Free Stroller Dog Leash | Westie Ada">
+<meta property="og:image" content="https://westieada.com/assets/leash-1.webp?v=gallery2">
+<meta property="og:image:alt" content="A Westie walking beside a stroller with an orange leash attached to the handle">
 <link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="shop.css"><script type="module" src="shop.js"></script>
+<link rel="preload" href="assets/editorial.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="shop.css?v=gallery2"><script type="module" src="shop.js?v=gallery2"></script>
 </head>
-<body>
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<body class="store" id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
 <symbol id="truck" viewBox="0 0 24 24"><path d="M3 17H1V5h13v12H7m7-9h5l4 5v4h-2m-4 0h-3"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/></symbol>
-<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="paw" viewBox="0 0 40 40"><g fill="currentColor" stroke="none"><ellipse cx="13" cy="9" rx="4.3" ry="6.4" transform="rotate(-13 13 9)"/><ellipse cx="26" cy="9" rx="4.3" ry="6.4" transform="rotate(13 26 9)"/><ellipse cx="5.6" cy="19.3" rx="3.9" ry="5.7" transform="rotate(-25 5.6 19.3)"/><ellipse cx="34.4" cy="19.3" rx="3.9" ry="5.7" transform="rotate(25 34.4 19.3)"/><path d="M10 26Q14 17 20 17Q26 17 30 26C37 36 28 39 23 37Q20 36 17 37C10 39 4 35 10 26Z"/></g></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
 </svg>
 <header><div class="wrap bar">
 <a class="brand" href="./"><img src="assets/ada-logo.png" alt="" width="58" height="58">Westie Ada</a>
-<nav><a href="#details">Product details</a><a href="#delivery">Shipping</a><a href="mailto:westieada@westieada.com">Contact</a><a href="returns.html">Returns</a></nav>
-<button id="region"><svg><use href="#globe"/></svg><span>Denmark · EUR</span><svg class="down"><path d="m3 5 5 5 5-5"/></svg></button>
+<nav><a href="#details">Product details</a><a href="#walks">Gallery</a><a href="#delivery">Shipping</a><a href="returns.html">Returns</a></nav>
+<button id="region" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#globe"/></svg><span>Denmark · EUR</span><svg class="down" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 5 5 5 5-5"/></svg></button>
 </div></header>
-<main class="wrap">
+<main>
+<div class="wrap product">
 <section class="gallery" aria-label="Product photos">
 <div class="photo">
-<button id="zoom" aria-label="Enlarge photo"><img id="hero" width="1254" height="1254" fetchpriority="high" src="assets/leash-1.webp" alt="Ada walking in a park with the orange leash held by its strap"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+<button id="zoom" aria-label="Enlarge photo" aria-haspopup="dialog">
+<img id="hero" width="1254" height="1254" fetchpriority="high" src="assets/leash-1.webp?v=gallery2" srcset="assets/leash-1-660.webp 660w, assets/leash-1.webp?v=gallery2 1254w" sizes="(max-width:760px) 91vw, (max-width:1300px) 47vw, 610px" alt="A white Westie walking beside a stroller with the orange reel attached to its handle">
+<svg aria-hidden="true"><use href="#expand"/></svg></button>
 </div>
 <div class="strip">
-<button class="thumb" aria-pressed="true"><img src="assets/leash-1.webp" alt="Ada walking in a park with the orange leash held by its strap"></button>
-<button class="thumb"><img src="assets/leash-2.webp" alt="Close view of the orange reel and strap on a backpack"></button>
-<button class="thumb"><img src="assets/leash-3.webp" alt="The leash strap looped around a bag handle"></button>
+<button class="thumb" aria-pressed="true" aria-label="Stroller"><img width="192" height="192" src="assets/leash-1-thumb.webp" alt="A white Westie walking beside a stroller with the orange reel attached to its handle"></button>
+<button class="thumb" aria-pressed="false" aria-label="Full leash"><img width="192" height="192" src="assets/leash-2-thumb.webp" alt="Orange reel, mounting strap, stitched black tape and clasp laid flat"></button>
+<button class="thumb" aria-pressed="false" aria-label="In hand"><img width="192" height="192" src="assets/leash-3-thumb.webp" alt="The palm-sized reel held in one hand on a walk with a Westie"></button>
+<button class="thumb" aria-pressed="false" aria-label="Tote bag"><img width="192" height="192" src="assets/leash-4-thumb.webp" alt="Orange leash against a burgundy leather tote"></button>
+<button class="thumb" aria-pressed="false" aria-label="Backpack"><img width="192" height="192" src="assets/leash-5-thumb.webp" alt="The reel on an olive canvas backpack by the coast"></button>
 <div class="arrows"><button aria-label="Previous photo" data-step="-1"><svg><use href="#arrow"/></svg></button><button aria-label="Next photo" data-step="1"><svg><use href="#arrow"/></svg></button></div>
-</div></section>
+</div>
+<span class="sr" id="photo-status" aria-live="polite"></span>
+</section>
 <article>
-<div class="kicker"><span></span> Walking accessories</div>
-<h1>Hands-Free<br>Stroller <em>Dog Leash</em></h1>
-<div class="price"><strong id="price">€40</strong><small id="base"></small></div>
-<p class="intro">Keep both hands on the stroller while your dog walks beside you. Loop the strap around the stroller handle, then clip the leash to your dog’s harness. When you get home, simply unfasten the strap.</p>
-<div class="options"><span><i></i>Orange &amp; black</span><div class="qty"><button aria-label="Decrease quantity" id="minus">−</button><output id="quantity">1</output><button aria-label="Increase quantity" id="plus">+</button></div></div>
-<button class="cta" id="order" disabled>Checkout <svg><use href="#arrow"/></svg></button>
-<p class="hint" id="notice">Shipping is calculated before payment.</p>
-<div id="delivery"><svg><use href="#truck"/></svg><div><b>Shipping from Denmark</b><p id="quote" aria-live="polite"></p><button id="change">Change destination</button></div></div>
+<div class="trail" aria-hidden="true"><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></div>
+<h1>Hands-Free<br>Stroller <em>Dog Leash<svg viewBox="0 0 258 15" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12Q120 -3 254 8" pathLength="1"/></svg></em></h1>
+<div class="price" aria-live="polite"><strong id="price">€40</strong><small id="base" hidden></small><span class="colour"><i></i>Orange &amp; black</span></div>
+<p class="intro">Keep both hands on the stroller while your dog walks beside you. Fasten the strap around the handle and clip the leash to your dog’s harness.</p>
+<div class="purchase">
+<div class="qty" role="group" aria-label="Quantity"><button aria-label="Decrease quantity" id="minus" disabled>−</button><output id="quantity" aria-label="Quantity">1</output><button aria-label="Increase quantity" id="plus">+</button></div>
+<button class="cta" id="order" disabled>Checkout <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</div>
+<p class="hint"><svg aria-hidden="true"><use href="#lock"/></svg><span id="notice">Secure payment with Stripe</span></p>
+<div id="delivery"><svg aria-hidden="true"><use href="#truck"/></svg><div><b>Ships from Denmark</b><p id="quote" aria-live="polite">See delivery options at checkout.</p></div><button id="change" aria-haspopup="dialog">Change country</button></div>
 <div id="details">
-<details><summary>Product details</summary><p>Includes the leash, reel and stroller attachment. The leash weighs 400 g and measures 10 × 9 × 4.5 cm. The orange reel has a black strap with a red tab and a front control. Select the second photo for a closer look at the fastening.</p></details>
-<details><summary>Fitting &amp; safety</summary><p>Secure the attachment to your stroller and clip the leash to your dog’s harness. Check the fit before each walk. Keep the line clear of the wheels and leave enough room for your dog to move comfortably alongside you.</p><p>Always supervise your dog. If your dog pulls or the stroller feels unstable, stop and use a handheld leash.</p></details>
-<details><summary>Shipping &amp; payment</summary><p>The leash ships from Denmark. Enter your address at checkout to compare available services and see the total before payment. Each packed leash weighs 500 g.</p><p>Choose your destination to see your local price. Card payments are processed by Stripe.</p></details>
-</div></article></main>
-<button id="quick" disabled class="cta" hidden>Checkout <span></span></button><footer><div class="wrap bar"><span>© Westie Ada</span><a href="tel:+4553575181">+45 5357 5181</a><a href="mailto:westieada@westieada.com">westieada@westieada.com</a><a href="policies.html">Delivery, returns &amp; privacy</a><a class="policy" href="returns.html">Withdraw from contract here</a><a href="https://db-ip.com/">IP geolocation by DB-IP</a></div></footer>
+<details><summary>Product details</summary><div class="answer">
+<p>The leash comes with the reel, clasp and stroller strap. The front slider sits in the centre of the orange reel.</p>
+<dl><div><dt>Weight</dt><dd>400 g</dd></div><div><dt>Dimensions</dt><dd>10 × 9 × 4.5 cm</dd></div></dl>
+<button data-photo="1">View the full leash <svg><use href="#arrow"/></svg></button></div></details>
+<details><summary>Fitting &amp; safety</summary><div class="answer"><p>Check that the strap is secure before each walk. Keep the line clear of the wheels and leave enough room for your dog to move comfortably alongside you.</p><p>Always supervise your dog. If your dog pulls or the stroller feels unstable, stop and use a handheld leash.</p></div></details>
+<details><summary>Shipping &amp; returns</summary><div class="answer"><p>Enter your address at checkout to compare delivery options and see the total before paying. Each packed leash weighs 500 g.</p><p>Changed your mind? You can <a href="returns.html">request a return</a> within 14 days of delivery. Read our <a href="policies.html">delivery and returns policy</a>.</p></div></details>
+</div></article>
+</div>
+<section id="walks" aria-labelledby="galleryTitle">
+<div class="wrap">
+<h2 id="galleryTitle">On the <em>go</em><svg aria-hidden="true"><use href="#paw"/></svg></h2>
+<div class="moments">
+<button data-photo="2" aria-label="Enlarge photo of the leash held in one hand"><span><img loading="lazy" decoding="async" src="assets/leash-3-660.webp" width="660" height="660" alt="A walk with the leash in hand"></span>In hand <svg><use href="#expand"/></svg></button>
+<button data-photo="3" aria-label="Enlarge photo of the leash on a tote"><span><img loading="lazy" decoding="async" src="assets/leash-4-660.webp" width="660" height="660" alt="Leash on a leather bag"></span>On a tote <svg><use href="#expand"/></svg></button>
+<button data-photo="4" aria-label="Enlarge photo of the leash on a backpack"><span><img loading="lazy" decoding="async" src="assets/leash-5-660.webp" width="660" height="660" alt="Leash on a canvas backpack"></span>On a backpack <svg><use href="#expand"/></svg></button>
+</div></div></section>
+</main>
+<button id="quick" disabled class="cta" hidden>Checkout <span></span></button>
+<footer><div class="wrap">
+<div class="foot-top"><a class="brand" href="#top"><img src="assets/ada-logo.png" width="54" height="54" alt="">Westie Ada</a>
+<div><a href="mailto:westieada@westieada.com">westieada@westieada.com</a><a href="tel:+4553575181">+45 5357 5181</a></div>
+<div><a href="policies.html">Delivery, returns &amp; privacy</a><a href="returns.html">Withdraw from contract here</a></div>
+<a class="up" href="#top" aria-label="Back to top"><svg><use href="#arrow"/></svg></a></div>
+<div class="foot-bottom"><span>© Westie Ada</span><a href="https://db-ip.com/">IP geolocation by DB-IP</a></div>
+</div></footer>
 <dialog id="country" aria-labelledby="countryTitle"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="countryTitle">Shipping destination</h2><label>Country or region<select id="market"></select></label><p>Your destination sets the checkout currency. We ship to selected European countries, the UK, the US and Canada.</p><button id="apply" class="cta">Update destination</button></dialog>
-<dialog id="light" aria-label="Enlarged product photo"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><img alt=""></dialog>
+<dialog id="light" aria-label="Enlarged product photo">
+<button class="close" aria-label="Close"><svg><use href="#close"/></svg></button>
+<div class="enlarged"><img alt=""></div>
+<div class="arrows"><button aria-label="Previous photo" data-step="-1"><svg><use href="#arrow"/></svg></button><span id="count" aria-live="polite"></span><button aria-label="Next photo" data-step="1"><svg><use href="#arrow"/></svg></button></div>
+</dialog>
 </body></html>
